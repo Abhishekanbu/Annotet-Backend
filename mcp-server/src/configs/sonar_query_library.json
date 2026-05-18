@@ -1,0 +1,804 @@
+{
+  "metadata": {
+    "version": "2.1",
+    "created_date": "2026-01-29",
+    "updated_date": "2026-01-30",
+    "total_queries": 120,
+    "database": {
+      "table": "public.code_quality_metrics",
+      "host": "annotet-dev.cwqkmgus00i6.us-east-1.rds.amazonaws.com"
+    },
+    "description": "Project-specific query library for SonarQube SQL Agent following Snyk pattern",
+    "placeholder": "<<PROJECT_PATTERNS>> - replaced with LIKE conditions for app_identifier"
+  },
+
+  "categories": {
+    "BASIC_COUNT": "Q1-Q11: Basic metric counts per project",
+    "BUGS_ANALYSIS": "Q26-Q37: Bug-specific analysis per project",
+    "CODE_SMELLS": "Q46-Q56: Code smell and technical debt analysis per project",
+    "COVERAGE_ANALYSIS": "Q61-Q71: Code coverage metrics per project",
+    "RATINGS": "Q76-Q86: Reliability, security, maintainability ratings per project",
+    "VULNERABILITIES": "Q91-Q101: Security vulnerabilities from SonarQube per project",
+    "COMPARISON": "Q102: Cross-project comparison queries",
+    "TOP_K": "Q103-Q106: Projects with most issues",
+    "BOTTOM_K": "Q107-Q108: Projects with least issues",
+    "TIME_BUGS": "Q109-Q111: Bug analysis over time (30/60/90 days)",
+    "TIME_COVERAGE": "Q112-Q114: Coverage analysis over time (30/60/90 days)",
+    "TIME_SMELLS": "Q115-Q117: Code smell analysis over time (30/60/90 days)",
+    "TIME_ALL": "Q118-Q120: All metrics over time (30/60/90 days)"
+  },
+
+  "Q1": {
+    "category": "BASIC_COUNT",
+    "mode": "default",
+    "description": "Show all code quality metrics for CPTK; Get code quality for CPTK; What is CPTK code quality status; CPTK sonarqube metrics; How is CPTK code looking; Tell me about CPTK code quality; Give me CPTK quality summary; CPTK quality overview; CPTK sonar data; CPTK code health status; Chairperson toolkit code quality; CPTK software quality posture",
+    "keywords": ["cptk", "chairperson toolkit", "chair person", "code quality", "quality", "metrics", "status", "sonarqube", "sonar"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplicated_lines_density,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "cptk"
+  },
+
+  "Q2": {
+    "category": "BASIC_COUNT",
+    "mode": "default",
+    "description": "Show all code quality metrics for CMDM; Get code quality for CMDM; What is CMDM code quality status; CMDM sonarqube metrics; How is CMDM code looking; Tell me about CMDM code quality; Give me CMDM quality summary; CMDM quality overview; CMDM sonar data; CMDM code health status; Customer MDM code quality; Customer engineering MDM quality posture",
+    "keywords": ["cmdm", "customer mdm", "customer engineering", "code quality", "quality", "metrics", "status", "sonarqube", "sonar"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplicated_lines_density,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "cmdm"
+  },
+
+  "Q3": {
+    "category": "BASIC_COUNT",
+    "mode": "default",
+    "description": "Show all code quality metrics for SFDC; Get code quality for SFDC; What is SFDC code quality status; SFDC sonarqube metrics; How is SFDC code looking; Tell me about SFDC code quality; Give me SFDC quality summary; SFDC quality overview; SFDC sonar data; SFDC code health status; CRM Salesforce code quality; Salesforce integration quality",
+    "keywords": ["sfdc", "crm", "salesforce", "code quality", "quality", "metrics", "status", "sonarqube", "sonar"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplicated_lines_density,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "sfdc"
+  },
+
+  "Q4": {
+    "category": "BASIC_COUNT",
+    "mode": "default",
+    "description": "Show all code quality metrics for Bookfairs US; Get code quality for Bookfairs US; What is Bookfairs US code quality status; Bookfairs US sonarqube metrics; How is Bookfairs US code looking; Tell me about Bookfairs US code quality; Give me Bookfairs US quality summary; Bookfairs US quality overview; Bookfairs content frontend code quality; Book fairs jarvis quality",
+    "keywords": ["bookfairs us", "bookfairs", "book fairs", "jarvis", "content frontend", "code quality", "quality", "metrics", "sonarqube"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "bookfairs us"
+  },
+
+  "Q5": {
+    "category": "BASIC_COUNT",
+    "mode": "default",
+    "description": "Show all code quality metrics for Bookfairs CA; Get code quality for Bookfairs Canada; What is Bookfairs CA code quality status; Bookfairs Canada sonarqube metrics; How is Bookfairs CA code looking; Tell me about Canada toolkit code quality; Give me Bookfairs CA quality summary; Canada scheduler quality; Bookfairs canada frontend quality",
+    "keywords": ["bookfairs ca", "bookfairs canada", "canada toolkit", "canada scheduler", "code quality", "quality", "metrics", "sonarqube"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "bookfairs ca"
+  },
+
+  "Q6": {
+    "category": "BASIC_COUNT",
+    "mode": "default",
+    "description": "Show all code quality metrics for NWRI; Get code quality for NWRI; What is NWRI code quality status; NWRI sonarqube metrics; How is NWRI code looking; New Worlds Reading Initiative code quality; Give me NWRI quality summary; Florida NWRI quality; AEM NWRI code health",
+    "keywords": ["nwri", "new worlds reading", "florida nwri", "aem-nwri", "code quality", "quality", "metrics", "sonarqube"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "nwri"
+  },
+
+  "Q7": {
+    "category": "BASIC_COUNT",
+    "mode": "default",
+    "description": "Show all code quality metrics for AEM Corp; Get code quality for AEM Corp; What is AEM Corp code quality status; AEM Corp sonarqube metrics; How is AEM Corp code looking; Demo AEM Corp code quality; Give me AEM Corp quality summary; Corporate AEM quality",
+    "keywords": ["aem corp", "aem-corp", "corporate aem", "demo aem", "code quality", "quality", "metrics", "sonarqube"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "aem corp"
+  },
+
+  "Q8": {
+    "category": "BASIC_COUNT",
+    "mode": "default",
+    "description": "Show all code quality metrics for Teachables; Get code quality for Teachables; What is Teachables code quality status; Teachables sonarqube metrics; How is Teachables code looking; Demo Teachables code quality; Give me Teachables quality summary; AEM Teachables quality",
+    "keywords": ["teachables", "aem-teachables", "demo teachables", "code quality", "quality", "metrics", "sonarqube"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "teachables"
+  },
+
+  "Q9": {
+    "category": "BASIC_COUNT",
+    "mode": "default",
+    "description": "Show all code quality metrics for Enterprise; Get code quality for Enterprise AEM; What is Enterprise code quality status; Enterprise sonarqube metrics; AEM Enterprise code quality; Demo Enterprise quality",
+    "keywords": ["enterprise", "aem-enterprise", "aem enterprise", "code quality", "quality", "metrics", "sonarqube"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "enterprise"
+  },
+
+  "Q10": {
+    "category": "BASIC_COUNT",
+    "mode": "default",
+    "description": "Show all code quality metrics for IS Common Services; Get code quality for IS Common Services; What is FOIS IS Services code quality; Integration services code quality; App metadata service quality; Common services sonarqube metrics",
+    "keywords": ["is common services", "fois", "integration services", "app metadata", "common services", "code quality", "metrics", "sonarqube"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "is common services"
+  },
+
+  "Q11": {
+    "category": "BASIC_COUNT",
+    "mode": "default",
+    "description": "Generic code quality metrics query; Show me code quality; Get code quality status; What are the current metrics; Current status of code quality; Code quality summary; Quality overview; All metrics for project",
+    "keywords": ["code quality", "quality", "metrics", "status", "all metrics", "show", "get", "summary", "overview"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplicated_lines_density,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": null
+  },
+
+  "Q26": {
+    "category": "BUGS_ANALYSIS",
+    "mode": "issues",
+    "description": "How many bugs does CPTK have; Total bug count for CPTK; CPTK bug count; Show CPTK bugs; Number of bugs in CPTK; CPTK defects; CPTK bug status; Are there bugs in CPTK; Chairperson toolkit bugs; CPTK reliability issues",
+    "keywords": ["cptk", "chairperson toolkit", "bugs", "bug", "bug count", "defects", "reliability"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('bugs', 'code_smells', 'ncloc', 'reliability_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "cptk"
+  },
+
+  "Q27": {
+    "category": "BUGS_ANALYSIS",
+    "mode": "issues",
+    "description": "How many bugs does CMDM have; Total bug count for CMDM; CMDM bug count; Show CMDM bugs; Number of bugs in CMDM; CMDM defects; Customer MDM bugs; Customer engineering MDM bugs",
+    "keywords": ["cmdm", "customer mdm", "bugs", "bug", "bug count", "defects", "reliability"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('bugs', 'code_smells', 'ncloc', 'reliability_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "cmdm"
+  },
+
+  "Q28": {
+    "category": "BUGS_ANALYSIS",
+    "mode": "issues",
+    "description": "How many bugs does SFDC have; Total bug count for SFDC; SFDC bug count; Show SFDC bugs; Number of bugs in CRM; SFDC defects; Salesforce integration bugs",
+    "keywords": ["sfdc", "crm", "salesforce", "bugs", "bug", "bug count", "defects", "reliability"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('bugs', 'code_smells', 'ncloc', 'reliability_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "sfdc"
+  },
+
+  "Q29": {
+    "category": "BUGS_ANALYSIS",
+    "mode": "issues",
+    "description": "Generic bug count query; How many bugs are there; Show me the bugs; Total bug count; Bug status; Are there any bugs; List bugs; What bugs exist; Bug analysis; Bug overview",
+    "keywords": ["bugs", "bug", "bug count", "how many bugs", "total bugs", "defects", "show bugs"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('bugs', 'code_smells', 'ncloc', 'reliability_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": null
+  },
+
+  "Q30": {
+    "category": "BUGS_ANALYSIS",
+    "mode": "issues",
+    "description": "Bug density analysis; Bugs per line of code; Bug ratio; Bug rate; Bug density for project; How dense are the bugs",
+    "keywords": ["bug density", "bugs per line", "bug ratio", "bug rate", "density"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('bugs', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc,\n  ROUND(MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END)::numeric / NULLIF(MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END), 0) * 1000, 2) as bugs_per_1k_loc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": null
+  },
+
+  "Q46": {
+    "category": "CODE_SMELLS",
+    "mode": "issues",
+    "description": "How many code smells does CPTK have; CPTK code smells; Show CPTK technical debt; CPTK maintainability issues; Chairperson toolkit code smells; CPTK smell count",
+    "keywords": ["cptk", "chairperson toolkit", "code smells", "smell", "smells", "technical debt", "maintainability"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('code_smells', 'sqale_index', 'sqale_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'sqale_index' THEN metric_value END) as technical_debt_minutes,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "cptk"
+  },
+
+  "Q47": {
+    "category": "CODE_SMELLS",
+    "mode": "issues",
+    "description": "How many code smells does CMDM have; CMDM code smells; Show CMDM technical debt; CMDM maintainability issues; Customer MDM code smells",
+    "keywords": ["cmdm", "customer mdm", "code smells", "smell", "smells", "technical debt", "maintainability"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('code_smells', 'sqale_index', 'sqale_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'sqale_index' THEN metric_value END) as technical_debt_minutes,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "cmdm"
+  },
+
+  "Q48": {
+    "category": "CODE_SMELLS",
+    "mode": "issues",
+    "description": "Generic code smell query; How many code smells; Show code smells; Code smell count; Technical debt; Maintainability issues; Smell analysis",
+    "keywords": ["code smells", "smell", "smells", "technical debt", "debt", "sqale", "maintainability"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('code_smells', 'sqale_index', 'sqale_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'sqale_index' THEN metric_value END) as technical_debt_minutes,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": null
+  },
+
+  "Q61": {
+    "category": "COVERAGE_ANALYSIS",
+    "mode": "ratings",
+    "description": "What is the coverage for CPTK; CPTK code coverage; Show CPTK test coverage; CPTK coverage percentage; How much of CPTK is covered; Chairperson toolkit coverage; CPTK testing coverage",
+    "keywords": ["cptk", "chairperson toolkit", "coverage", "test coverage", "code coverage", "testing"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('coverage', 'lines_to_cover', 'uncovered_lines', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'lines_to_cover' THEN metric_value END) as lines_to_cover,\n  MAX(CASE WHEN metric_type = 'uncovered_lines' THEN metric_value END) as uncovered_lines,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "cptk"
+  },
+
+  "Q62": {
+    "category": "COVERAGE_ANALYSIS",
+    "mode": "ratings",
+    "description": "What is the coverage for CMDM; CMDM code coverage; Show CMDM test coverage; CMDM coverage percentage; Customer MDM coverage; Customer engineering coverage",
+    "keywords": ["cmdm", "customer mdm", "coverage", "test coverage", "code coverage", "testing"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('coverage', 'lines_to_cover', 'uncovered_lines', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'lines_to_cover' THEN metric_value END) as lines_to_cover,\n  MAX(CASE WHEN metric_type = 'uncovered_lines' THEN metric_value END) as uncovered_lines,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "cmdm"
+  },
+
+  "Q63": {
+    "category": "COVERAGE_ANALYSIS",
+    "mode": "ratings",
+    "description": "Generic coverage query; What is the coverage; Show coverage; Code coverage percentage; Test coverage; Coverage analysis; How much code is covered",
+    "keywords": ["coverage", "test coverage", "code coverage", "unit test", "testing", "covered", "uncovered"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('coverage', 'lines_to_cover', 'uncovered_lines', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'lines_to_cover' THEN metric_value END) as lines_to_cover,\n  MAX(CASE WHEN metric_type = 'uncovered_lines' THEN metric_value END) as uncovered_lines,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": null
+  },
+
+  "Q76": {
+    "category": "RATINGS",
+    "mode": "ratings",
+    "description": "What are the ratings for CPTK; CPTK quality ratings; Show CPTK reliability rating; CPTK security rating; CPTK maintainability rating; Chairperson toolkit ratings; CPTK grade; What grade is CPTK",
+    "keywords": ["cptk", "chairperson toolkit", "rating", "ratings", "reliability", "security", "maintainability", "grade"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('reliability_rating', 'security_rating', 'sqale_rating', 'coverage', 'duplicated_lines_density', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplicated_lines_density,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "cptk"
+  },
+
+  "Q77": {
+    "category": "RATINGS",
+    "mode": "ratings",
+    "description": "What are the ratings for CMDM; CMDM quality ratings; Show CMDM reliability rating; CMDM security rating; CMDM maintainability rating; Customer MDM ratings; What grade is CMDM",
+    "keywords": ["cmdm", "customer mdm", "rating", "ratings", "reliability", "security", "maintainability", "grade"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('reliability_rating', 'security_rating', 'sqale_rating', 'coverage', 'duplicated_lines_density', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplicated_lines_density,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "cmdm"
+  },
+
+  "Q78": {
+    "category": "RATINGS",
+    "mode": "ratings",
+    "description": "Generic ratings query; What are the ratings; Show quality ratings; Reliability rating; Security rating; Maintainability rating; What grade is the project; Quality grade",
+    "keywords": ["rating", "ratings", "reliability", "security", "maintainability", "grade", "quality rating"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('reliability_rating', 'security_rating', 'sqale_rating', 'coverage', 'duplicated_lines_density', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplicated_lines_density,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": null
+  },
+
+  "Q91": {
+    "category": "VULNERABILITIES",
+    "mode": "vulnerabilities",
+    "description": "Security vulnerabilities in CPTK; CPTK security issues; Show CPTK vulnerabilities; CPTK security status; Chairperson toolkit vulnerabilities; CPTK security posture; How secure is CPTK",
+    "keywords": ["cptk", "chairperson toolkit", "vulnerability", "vulnerabilities", "security", "security issue"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('vulnerabilities', 'security_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "cptk"
+  },
+
+  "Q92": {
+    "category": "VULNERABILITIES",
+    "mode": "vulnerabilities",
+    "description": "Security vulnerabilities in CMDM; CMDM security issues; Show CMDM vulnerabilities; CMDM security status; Customer MDM vulnerabilities; How secure is CMDM",
+    "keywords": ["cmdm", "customer mdm", "vulnerability", "vulnerabilities", "security", "security issue"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('vulnerabilities', 'security_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "cmdm"
+  },
+
+  "Q93": {
+    "category": "VULNERABILITIES",
+    "mode": "vulnerabilities",
+    "description": "Generic security vulnerabilities query; Show vulnerabilities; Security issues; Security status; Vulnerability count; How secure is the project; Security posture",
+    "keywords": ["vulnerability", "vulnerabilities", "security issue", "security issues", "security", "secure", "security status"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('vulnerabilities', 'security_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": null
+  },
+
+  "Q31": {
+    "category": "BUGS_ANALYSIS",
+    "mode": "issues",
+    "description": "How many bugs does Bookfairs US have; Bookfairs US bug count; Show Bookfairs bugs; Number of bugs in Bookfairs; Bookfairs jarvis bugs; Book fairs defects",
+    "keywords": ["bookfairs us", "bookfairs", "book fairs", "jarvis", "bugs", "bug", "defects"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('bugs', 'code_smells', 'ncloc', 'reliability_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "bookfairs us"
+  },
+
+  "Q32": {
+    "category": "BUGS_ANALYSIS",
+    "mode": "issues",
+    "description": "How many bugs does Bookfairs CA have; Bookfairs Canada bug count; Canada toolkit bugs; Bookfairs Canada defects",
+    "keywords": ["bookfairs ca", "bookfairs canada", "canada toolkit", "bugs", "bug", "defects"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('bugs', 'code_smells', 'ncloc', 'reliability_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "bookfairs ca"
+  },
+
+  "Q33": {
+    "category": "BUGS_ANALYSIS",
+    "mode": "issues",
+    "description": "How many bugs does NWRI have; NWRI bug count; New Worlds Reading bugs; Florida NWRI bugs; NWRI defects",
+    "keywords": ["nwri", "new worlds reading", "florida nwri", "bugs", "bug", "defects"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('bugs', 'code_smells', 'ncloc', 'reliability_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "nwri"
+  },
+
+  "Q34": {
+    "category": "BUGS_ANALYSIS",
+    "mode": "issues",
+    "description": "How many bugs does AEM Corp have; AEM Corp bug count; AEM Corporate bugs; Demo AEM bugs",
+    "keywords": ["aem corp", "aem-corp", "corporate aem", "bugs", "bug", "defects"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('bugs', 'code_smells', 'ncloc', 'reliability_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "aem corp"
+  },
+
+  "Q35": {
+    "category": "BUGS_ANALYSIS",
+    "mode": "issues",
+    "description": "How many bugs does Teachables have; Teachables bug count; Teachables bugs; AEM Teachables bugs",
+    "keywords": ["teachables", "aem-teachables", "bugs", "bug", "defects"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('bugs', 'code_smells', 'ncloc', 'reliability_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "teachables"
+  },
+
+  "Q36": {
+    "category": "BUGS_ANALYSIS",
+    "mode": "issues",
+    "description": "How many bugs does Enterprise have; Enterprise bug count; AEM Enterprise bugs; Enterprise defects",
+    "keywords": ["enterprise", "aem-enterprise", "aem enterprise", "bugs", "bug", "defects"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('bugs', 'code_smells', 'ncloc', 'reliability_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "enterprise"
+  },
+
+  "Q37": {
+    "category": "BUGS_ANALYSIS",
+    "mode": "issues",
+    "description": "How many bugs does IS Common Services have; IS Common Services bug count; Integration services bugs; FOIS bugs",
+    "keywords": ["is common services", "fois", "integration services", "bugs", "bug", "defects"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('bugs', 'code_smells', 'ncloc', 'reliability_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "is common services"
+  },
+
+  "Q49": {
+    "category": "CODE_SMELLS",
+    "mode": "issues",
+    "description": "How many code smells does SFDC have; SFDC code smells; SFDC technical debt; Salesforce maintainability issues",
+    "keywords": ["sfdc", "crm", "salesforce", "code smells", "smell", "technical debt"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('code_smells', 'sqale_index', 'sqale_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'sqale_index' THEN metric_value END) as technical_debt_minutes,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "sfdc"
+  },
+
+  "Q50": {
+    "category": "CODE_SMELLS",
+    "mode": "issues",
+    "description": "How many code smells does Bookfairs US have; Bookfairs US code smells; Bookfairs technical debt; Book fairs maintainability",
+    "keywords": ["bookfairs us", "bookfairs", "book fairs", "code smells", "smell", "technical debt"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('code_smells', 'sqale_index', 'sqale_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'sqale_index' THEN metric_value END) as technical_debt_minutes,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "bookfairs us"
+  },
+
+  "Q51": {
+    "category": "CODE_SMELLS",
+    "mode": "issues",
+    "description": "How many code smells does Bookfairs CA have; Bookfairs Canada code smells; Canada toolkit technical debt",
+    "keywords": ["bookfairs ca", "bookfairs canada", "canada toolkit", "code smells", "smell", "technical debt"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('code_smells', 'sqale_index', 'sqale_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'sqale_index' THEN metric_value END) as technical_debt_minutes,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "bookfairs ca"
+  },
+
+  "Q52": {
+    "category": "CODE_SMELLS",
+    "mode": "issues",
+    "description": "How many code smells does NWRI have; NWRI code smells; New Worlds Reading technical debt; NWRI maintainability",
+    "keywords": ["nwri", "new worlds reading", "code smells", "smell", "technical debt"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('code_smells', 'sqale_index', 'sqale_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'sqale_index' THEN metric_value END) as technical_debt_minutes,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "nwri"
+  },
+
+  "Q53": {
+    "category": "CODE_SMELLS",
+    "mode": "issues",
+    "description": "How many code smells does AEM Corp have; AEM Corp code smells; AEM Corporate technical debt",
+    "keywords": ["aem corp", "aem-corp", "corporate aem", "code smells", "smell", "technical debt"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('code_smells', 'sqale_index', 'sqale_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'sqale_index' THEN metric_value END) as technical_debt_minutes,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "aem corp"
+  },
+
+  "Q54": {
+    "category": "CODE_SMELLS",
+    "mode": "issues",
+    "description": "How many code smells does Teachables have; Teachables code smells; AEM Teachables technical debt",
+    "keywords": ["teachables", "aem-teachables", "code smells", "smell", "technical debt"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('code_smells', 'sqale_index', 'sqale_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'sqale_index' THEN metric_value END) as technical_debt_minutes,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "teachables"
+  },
+
+  "Q55": {
+    "category": "CODE_SMELLS",
+    "mode": "issues",
+    "description": "How many code smells does Enterprise have; Enterprise code smells; AEM Enterprise technical debt",
+    "keywords": ["enterprise", "aem-enterprise", "aem enterprise", "code smells", "smell", "technical debt"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('code_smells', 'sqale_index', 'sqale_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'sqale_index' THEN metric_value END) as technical_debt_minutes,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "enterprise"
+  },
+
+  "Q56": {
+    "category": "CODE_SMELLS",
+    "mode": "issues",
+    "description": "How many code smells does IS Common Services have; IS code smells; Integration services technical debt",
+    "keywords": ["is common services", "fois", "integration services", "code smells", "smell", "technical debt"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('code_smells', 'sqale_index', 'sqale_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'sqale_index' THEN metric_value END) as technical_debt_minutes,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "is common services"
+  },
+
+  "Q64": {
+    "category": "COVERAGE_ANALYSIS",
+    "mode": "ratings",
+    "description": "What is the coverage for SFDC; SFDC code coverage; Show SFDC test coverage; Salesforce coverage",
+    "keywords": ["sfdc", "crm", "salesforce", "coverage", "test coverage", "code coverage"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('coverage', 'lines_to_cover', 'uncovered_lines', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'lines_to_cover' THEN metric_value END) as lines_to_cover,\n  MAX(CASE WHEN metric_type = 'uncovered_lines' THEN metric_value END) as uncovered_lines,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "sfdc"
+  },
+
+  "Q65": {
+    "category": "COVERAGE_ANALYSIS",
+    "mode": "ratings",
+    "description": "What is the coverage for Bookfairs US; Bookfairs US code coverage; Bookfairs test coverage",
+    "keywords": ["bookfairs us", "bookfairs", "book fairs", "coverage", "test coverage", "code coverage"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('coverage', 'lines_to_cover', 'uncovered_lines', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'lines_to_cover' THEN metric_value END) as lines_to_cover,\n  MAX(CASE WHEN metric_type = 'uncovered_lines' THEN metric_value END) as uncovered_lines,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "bookfairs us"
+  },
+
+  "Q66": {
+    "category": "COVERAGE_ANALYSIS",
+    "mode": "ratings",
+    "description": "What is the coverage for Bookfairs CA; Bookfairs Canada code coverage; Canada toolkit test coverage",
+    "keywords": ["bookfairs ca", "bookfairs canada", "canada toolkit", "coverage", "test coverage"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('coverage', 'lines_to_cover', 'uncovered_lines', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'lines_to_cover' THEN metric_value END) as lines_to_cover,\n  MAX(CASE WHEN metric_type = 'uncovered_lines' THEN metric_value END) as uncovered_lines,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "bookfairs ca"
+  },
+
+  "Q67": {
+    "category": "COVERAGE_ANALYSIS",
+    "mode": "ratings",
+    "description": "What is the coverage for NWRI; NWRI code coverage; New Worlds Reading test coverage",
+    "keywords": ["nwri", "new worlds reading", "coverage", "test coverage", "code coverage"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('coverage', 'lines_to_cover', 'uncovered_lines', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'lines_to_cover' THEN metric_value END) as lines_to_cover,\n  MAX(CASE WHEN metric_type = 'uncovered_lines' THEN metric_value END) as uncovered_lines,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "nwri"
+  },
+
+  "Q68": {
+    "category": "COVERAGE_ANALYSIS",
+    "mode": "ratings",
+    "description": "What is the coverage for AEM Corp; AEM Corp code coverage; Corporate AEM test coverage",
+    "keywords": ["aem corp", "aem-corp", "corporate aem", "coverage", "test coverage"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('coverage', 'lines_to_cover', 'uncovered_lines', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'lines_to_cover' THEN metric_value END) as lines_to_cover,\n  MAX(CASE WHEN metric_type = 'uncovered_lines' THEN metric_value END) as uncovered_lines,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "aem corp"
+  },
+
+  "Q69": {
+    "category": "COVERAGE_ANALYSIS",
+    "mode": "ratings",
+    "description": "What is the coverage for Teachables; Teachables code coverage; AEM Teachables test coverage",
+    "keywords": ["teachables", "aem-teachables", "coverage", "test coverage", "code coverage"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('coverage', 'lines_to_cover', 'uncovered_lines', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'lines_to_cover' THEN metric_value END) as lines_to_cover,\n  MAX(CASE WHEN metric_type = 'uncovered_lines' THEN metric_value END) as uncovered_lines,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "teachables"
+  },
+
+  "Q70": {
+    "category": "COVERAGE_ANALYSIS",
+    "mode": "ratings",
+    "description": "What is the coverage for Enterprise; Enterprise code coverage; AEM Enterprise test coverage",
+    "keywords": ["enterprise", "aem-enterprise", "coverage", "test coverage", "code coverage"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('coverage', 'lines_to_cover', 'uncovered_lines', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'lines_to_cover' THEN metric_value END) as lines_to_cover,\n  MAX(CASE WHEN metric_type = 'uncovered_lines' THEN metric_value END) as uncovered_lines,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "enterprise"
+  },
+
+  "Q71": {
+    "category": "COVERAGE_ANALYSIS",
+    "mode": "ratings",
+    "description": "What is the coverage for IS Common Services; IS Common Services code coverage; Integration services test coverage",
+    "keywords": ["is common services", "fois", "integration services", "coverage", "test coverage"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('coverage', 'lines_to_cover', 'uncovered_lines', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'lines_to_cover' THEN metric_value END) as lines_to_cover,\n  MAX(CASE WHEN metric_type = 'uncovered_lines' THEN metric_value END) as uncovered_lines,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "is common services"
+  },
+
+  "Q79": {
+    "category": "RATINGS",
+    "mode": "ratings",
+    "description": "What are the ratings for SFDC; SFDC quality ratings; SFDC reliability rating; Salesforce ratings",
+    "keywords": ["sfdc", "crm", "salesforce", "rating", "ratings", "reliability", "security", "grade"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('reliability_rating', 'security_rating', 'sqale_rating', 'coverage', 'duplicated_lines_density', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplicated_lines_density,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "sfdc"
+  },
+
+  "Q80": {
+    "category": "RATINGS",
+    "mode": "ratings",
+    "description": "What are the ratings for Bookfairs US; Bookfairs US quality ratings; Book fairs reliability rating",
+    "keywords": ["bookfairs us", "bookfairs", "book fairs", "rating", "ratings", "reliability", "grade"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('reliability_rating', 'security_rating', 'sqale_rating', 'coverage', 'duplicated_lines_density', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplicated_lines_density,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "bookfairs us"
+  },
+
+  "Q81": {
+    "category": "RATINGS",
+    "mode": "ratings",
+    "description": "What are the ratings for Bookfairs CA; Bookfairs Canada quality ratings; Canada toolkit ratings",
+    "keywords": ["bookfairs ca", "bookfairs canada", "canada toolkit", "rating", "ratings", "grade"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('reliability_rating', 'security_rating', 'sqale_rating', 'coverage', 'duplicated_lines_density', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplicated_lines_density,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "bookfairs ca"
+  },
+
+  "Q82": {
+    "category": "RATINGS",
+    "mode": "ratings",
+    "description": "What are the ratings for NWRI; NWRI quality ratings; New Worlds Reading reliability rating",
+    "keywords": ["nwri", "new worlds reading", "rating", "ratings", "reliability", "grade"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('reliability_rating', 'security_rating', 'sqale_rating', 'coverage', 'duplicated_lines_density', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplicated_lines_density,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "nwri"
+  },
+
+  "Q83": {
+    "category": "RATINGS",
+    "mode": "ratings",
+    "description": "What are the ratings for AEM Corp; AEM Corp quality ratings; Corporate AEM reliability rating",
+    "keywords": ["aem corp", "aem-corp", "corporate aem", "rating", "ratings", "grade"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('reliability_rating', 'security_rating', 'sqale_rating', 'coverage', 'duplicated_lines_density', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplicated_lines_density,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "aem corp"
+  },
+
+  "Q84": {
+    "category": "RATINGS",
+    "mode": "ratings",
+    "description": "What are the ratings for Teachables; Teachables quality ratings; AEM Teachables reliability rating",
+    "keywords": ["teachables", "aem-teachables", "rating", "ratings", "reliability", "grade"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('reliability_rating', 'security_rating', 'sqale_rating', 'coverage', 'duplicated_lines_density', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplicated_lines_density,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "teachables"
+  },
+
+  "Q85": {
+    "category": "RATINGS",
+    "mode": "ratings",
+    "description": "What are the ratings for Enterprise; Enterprise quality ratings; AEM Enterprise reliability rating",
+    "keywords": ["enterprise", "aem-enterprise", "rating", "ratings", "reliability", "grade"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('reliability_rating', 'security_rating', 'sqale_rating', 'coverage', 'duplicated_lines_density', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplicated_lines_density,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "enterprise"
+  },
+
+  "Q86": {
+    "category": "RATINGS",
+    "mode": "ratings",
+    "description": "What are the ratings for IS Common Services; IS Common Services quality ratings; Integration services reliability",
+    "keywords": ["is common services", "fois", "integration services", "rating", "ratings", "grade"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('reliability_rating', 'security_rating', 'sqale_rating', 'coverage', 'duplicated_lines_density', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplicated_lines_density,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "is common services"
+  },
+
+  "Q94": {
+    "category": "VULNERABILITIES",
+    "mode": "vulnerabilities",
+    "description": "Security vulnerabilities in SFDC; SFDC security issues; Salesforce vulnerabilities; SFDC security status",
+    "keywords": ["sfdc", "crm", "salesforce", "vulnerability", "vulnerabilities", "security"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('vulnerabilities', 'security_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "sfdc"
+  },
+
+  "Q95": {
+    "category": "VULNERABILITIES",
+    "mode": "vulnerabilities",
+    "description": "Security vulnerabilities in Bookfairs US; Bookfairs US security issues; Book fairs vulnerabilities",
+    "keywords": ["bookfairs us", "bookfairs", "book fairs", "vulnerability", "vulnerabilities", "security"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('vulnerabilities', 'security_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "bookfairs us"
+  },
+
+  "Q96": {
+    "category": "VULNERABILITIES",
+    "mode": "vulnerabilities",
+    "description": "Security vulnerabilities in Bookfairs CA; Bookfairs Canada security issues; Canada toolkit vulnerabilities",
+    "keywords": ["bookfairs ca", "bookfairs canada", "canada toolkit", "vulnerability", "vulnerabilities", "security"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('vulnerabilities', 'security_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "bookfairs ca"
+  },
+
+  "Q97": {
+    "category": "VULNERABILITIES",
+    "mode": "vulnerabilities",
+    "description": "Security vulnerabilities in NWRI; NWRI security issues; New Worlds Reading vulnerabilities",
+    "keywords": ["nwri", "new worlds reading", "vulnerability", "vulnerabilities", "security"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('vulnerabilities', 'security_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "nwri"
+  },
+
+  "Q98": {
+    "category": "VULNERABILITIES",
+    "mode": "vulnerabilities",
+    "description": "Security vulnerabilities in AEM Corp; AEM Corp security issues; Corporate AEM vulnerabilities",
+    "keywords": ["aem corp", "aem-corp", "corporate aem", "vulnerability", "vulnerabilities", "security"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('vulnerabilities', 'security_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "aem corp"
+  },
+
+  "Q99": {
+    "category": "VULNERABILITIES",
+    "mode": "vulnerabilities",
+    "description": "Security vulnerabilities in Teachables; Teachables security issues; AEM Teachables vulnerabilities",
+    "keywords": ["teachables", "aem-teachables", "vulnerability", "vulnerabilities", "security"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('vulnerabilities', 'security_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "teachables"
+  },
+
+  "Q100": {
+    "category": "VULNERABILITIES",
+    "mode": "vulnerabilities",
+    "description": "Security vulnerabilities in Enterprise; Enterprise security issues; AEM Enterprise vulnerabilities",
+    "keywords": ["enterprise", "aem-enterprise", "vulnerability", "vulnerabilities", "security"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('vulnerabilities', 'security_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "enterprise"
+  },
+
+  "Q101": {
+    "category": "VULNERABILITIES",
+    "mode": "vulnerabilities",
+    "description": "Security vulnerabilities in IS Common Services; IS Common Services security issues; Integration services vulnerabilities",
+    "keywords": ["is common services", "fois", "integration services", "vulnerability", "vulnerabilities", "security"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type IN ('vulnerabilities', 'security_rating', 'ncloc')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier;",
+    "project_key": "is common services"
+  },
+
+  "Q102": {
+    "category": "COMPARISON",
+    "mode": "default",
+    "description": "Compare code quality between projects; Compare metrics across projects; Which project has better quality; Project comparison; Compare CPTK and CMDM; Compare code quality",
+    "keywords": ["compare", "comparison", "versus", "vs", "which is better", "between"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'ncloc' THEN metric_value END) as ncloc\nFROM latest WHERE rn = 1\nGROUP BY app_identifier\nORDER BY bugs ASC, vulnerabilities ASC;",
+    "project_key": null
+  },
+
+  "Q103": {
+    "category": "TOP_K",
+    "mode": "default",
+    "description": "Which projects have the most bugs; Top projects by bug count; Most buggy projects; Worst bug count; Projects with highest bugs",
+    "keywords": ["top", "most", "highest", "worst", "bugs", "buggy", "rank", "ranking"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type = 'bugs'\n)\nSELECT app_identifier, metric_value as bugs\nFROM latest WHERE rn = 1\nORDER BY metric_value DESC\nLIMIT 10;",
+    "project_key": null
+  },
+
+  "Q104": {
+    "category": "TOP_K",
+    "mode": "ratings",
+    "description": "Which projects have the lowest coverage; Worst coverage; Projects with lowest test coverage; Bottom coverage",
+    "keywords": ["lowest", "worst", "bottom", "least", "coverage", "test coverage", "poor coverage"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type = 'coverage'\n)\nSELECT app_identifier, metric_value as coverage\nFROM latest WHERE rn = 1\nORDER BY metric_value ASC\nLIMIT 10;",
+    "project_key": null
+  },
+
+  "Q105": {
+    "category": "TOP_K",
+    "mode": "vulnerabilities",
+    "description": "Which projects have the most vulnerabilities; Top projects by vulnerability count; Most vulnerable projects; Security concerns",
+    "keywords": ["top", "most", "highest", "worst", "vulnerabilities", "vulnerable", "security issues"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type = 'vulnerabilities'\n)\nSELECT app_identifier, metric_value as vulnerabilities\nFROM latest WHERE rn = 1\nORDER BY metric_value DESC\nLIMIT 10;",
+    "project_key": null
+  },
+
+  "Q106": {
+    "category": "TOP_K",
+    "mode": "issues",
+    "description": "Which projects have the most code smells; Top projects by technical debt; Most maintainability issues; Worst code smells",
+    "keywords": ["top", "most", "highest", "worst", "code smells", "smells", "technical debt", "maintainability"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type = 'code_smells'\n)\nSELECT app_identifier, metric_value as code_smells\nFROM latest WHERE rn = 1\nORDER BY metric_value DESC\nLIMIT 10;",
+    "project_key": null
+  },
+
+  "Q107": {
+    "category": "BOTTOM_K",
+    "mode": "default",
+    "description": "Which projects have the least bugs; Best projects by bug count; Projects with lowest bugs; Fewest bugs",
+    "keywords": ["least", "best", "lowest", "fewest", "bugs", "cleanest"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type = 'bugs'\n)\nSELECT app_identifier, metric_value as bugs\nFROM latest\nWHERE rn = 1 AND metric_value IS NOT NULL\nORDER BY metric_value ASC\nLIMIT 10;",
+    "project_key": null
+  },
+
+  "Q108": {
+    "category": "BOTTOM_K",
+    "mode": "ratings",
+    "description": "Which projects have the best coverage; Highest coverage; Best test coverage; Top coverage",
+    "keywords": ["best", "highest", "top", "most", "coverage", "test coverage", "well tested"],
+    "sql": "WITH latest AS (\n  SELECT app_identifier, metric_type, metric_value,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND metric_type = 'coverage'\n)\nSELECT app_identifier, metric_value as coverage\nFROM latest WHERE rn = 1\nORDER BY metric_value DESC\nLIMIT 10;",
+    "project_key": null
+  },
+
+  "Q109": {
+    "category": "TIME_BUGS",
+    "mode": "issues",
+    "description": "Bugs from last 30 days; Bugs in past month; Monthly bug count; Recent bugs; New bugs this month; Bug trend last 30 days",
+    "keywords": ["bugs", "30 days", "last month", "past month", "monthly", "recent", "new bugs", "this month"],
+    "sql": "WITH recent AS (\n  SELECT app_identifier, metric_type, metric_value, recorded_at,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND recorded_at >= NOW() - INTERVAL '30 days'\n    AND metric_type IN ('bugs', 'code_smells', 'reliability_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(recorded_at) as last_recorded\nFROM recent WHERE rn = 1\nGROUP BY app_identifier\nORDER BY bugs DESC NULLS LAST;",
+    "project_key": null
+  },
+
+  "Q110": {
+    "category": "TIME_BUGS",
+    "mode": "issues",
+    "description": "Bugs from last 60 days; Bugs in past 2 months; Two month bug count; Bug trend last 60 days",
+    "keywords": ["bugs", "60 days", "2 months", "two months", "past 2 months", "last 60"],
+    "sql": "WITH recent AS (\n  SELECT app_identifier, metric_type, metric_value, recorded_at,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND recorded_at >= NOW() - INTERVAL '60 days'\n    AND metric_type IN ('bugs', 'code_smells', 'reliability_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(recorded_at) as last_recorded\nFROM recent WHERE rn = 1\nGROUP BY app_identifier\nORDER BY bugs DESC NULLS LAST;",
+    "project_key": null
+  },
+
+  "Q111": {
+    "category": "TIME_BUGS",
+    "mode": "issues",
+    "description": "Bugs from last 90 days; Bugs in past quarter; Quarterly bug count; Bug trend last 3 months; Last quarter bugs",
+    "keywords": ["bugs", "90 days", "3 months", "quarterly", "quarter", "last quarter", "three months"],
+    "sql": "WITH recent AS (\n  SELECT app_identifier, metric_type, metric_value, recorded_at,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND recorded_at >= NOW() - INTERVAL '90 days'\n    AND metric_type IN ('bugs', 'code_smells', 'reliability_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(recorded_at) as last_recorded\nFROM recent WHERE rn = 1\nGROUP BY app_identifier\nORDER BY bugs DESC NULLS LAST;",
+    "project_key": null
+  },
+
+  "Q112": {
+    "category": "TIME_COVERAGE",
+    "mode": "ratings",
+    "description": "Coverage from last 30 days; Test coverage past month; Monthly coverage; Recent coverage; Coverage trend last 30 days",
+    "keywords": ["coverage", "30 days", "last month", "past month", "monthly", "recent", "test coverage", "this month"],
+    "sql": "WITH recent AS (\n  SELECT app_identifier, metric_type, metric_value, recorded_at,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND recorded_at >= NOW() - INTERVAL '30 days'\n    AND metric_type IN ('coverage', 'duplicated_lines_density')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplication,\n  MAX(recorded_at) as last_recorded\nFROM recent WHERE rn = 1\nGROUP BY app_identifier\nORDER BY coverage DESC NULLS LAST;",
+    "project_key": null
+  },
+
+  "Q113": {
+    "category": "TIME_COVERAGE",
+    "mode": "ratings",
+    "description": "Coverage from last 60 days; Test coverage past 2 months; Two month coverage; Coverage trend last 60 days",
+    "keywords": ["coverage", "60 days", "2 months", "two months", "past 2 months", "last 60", "test coverage"],
+    "sql": "WITH recent AS (\n  SELECT app_identifier, metric_type, metric_value, recorded_at,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND recorded_at >= NOW() - INTERVAL '60 days'\n    AND metric_type IN ('coverage', 'duplicated_lines_density')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplication,\n  MAX(recorded_at) as last_recorded\nFROM recent WHERE rn = 1\nGROUP BY app_identifier\nORDER BY coverage DESC NULLS LAST;",
+    "project_key": null
+  },
+
+  "Q114": {
+    "category": "TIME_COVERAGE",
+    "mode": "ratings",
+    "description": "Coverage from last 90 days; Test coverage past quarter; Quarterly coverage; Coverage trend last 3 months; Last quarter coverage",
+    "keywords": ["coverage", "90 days", "3 months", "quarterly", "quarter", "last quarter", "three months", "test coverage"],
+    "sql": "WITH recent AS (\n  SELECT app_identifier, metric_type, metric_value, recorded_at,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND recorded_at >= NOW() - INTERVAL '90 days'\n    AND metric_type IN ('coverage', 'duplicated_lines_density')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'duplicated_lines_density' THEN metric_value END) as duplication,\n  MAX(recorded_at) as last_recorded\nFROM recent WHERE rn = 1\nGROUP BY app_identifier\nORDER BY coverage DESC NULLS LAST;",
+    "project_key": null
+  },
+
+  "Q115": {
+    "category": "TIME_SMELLS",
+    "mode": "issues",
+    "description": "Code smells from last 30 days; Technical debt past month; Monthly code smells; Recent smells; Smell trend last 30 days",
+    "keywords": ["code smells", "smells", "technical debt", "30 days", "last month", "past month", "monthly", "recent", "this month"],
+    "sql": "WITH recent AS (\n  SELECT app_identifier, metric_type, metric_value, recorded_at,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND recorded_at >= NOW() - INTERVAL '30 days'\n    AND metric_type IN ('code_smells', 'sqale_index', 'vulnerabilities', 'sqale_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'sqale_index' THEN metric_value END) as tech_debt_mins,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(recorded_at) as last_recorded\nFROM recent WHERE rn = 1\nGROUP BY app_identifier\nORDER BY code_smells DESC NULLS LAST;",
+    "project_key": null
+  },
+
+  "Q116": {
+    "category": "TIME_SMELLS",
+    "mode": "issues",
+    "description": "Code smells from last 60 days; Technical debt past 2 months; Two month code smells; Smell trend last 60 days",
+    "keywords": ["code smells", "smells", "technical debt", "60 days", "2 months", "two months", "past 2 months", "last 60"],
+    "sql": "WITH recent AS (\n  SELECT app_identifier, metric_type, metric_value, recorded_at,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND recorded_at >= NOW() - INTERVAL '60 days'\n    AND metric_type IN ('code_smells', 'sqale_index', 'vulnerabilities', 'sqale_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'sqale_index' THEN metric_value END) as tech_debt_mins,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(recorded_at) as last_recorded\nFROM recent WHERE rn = 1\nGROUP BY app_identifier\nORDER BY code_smells DESC NULLS LAST;",
+    "project_key": null
+  },
+
+  "Q117": {
+    "category": "TIME_SMELLS",
+    "mode": "issues",
+    "description": "Code smells from last 90 days; Technical debt past quarter; Quarterly code smells; Smell trend last 3 months; Last quarter smells",
+    "keywords": ["code smells", "smells", "technical debt", "90 days", "3 months", "quarterly", "quarter", "last quarter", "three months"],
+    "sql": "WITH recent AS (\n  SELECT app_identifier, metric_type, metric_value, recorded_at,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND recorded_at >= NOW() - INTERVAL '90 days'\n    AND metric_type IN ('code_smells', 'sqale_index', 'vulnerabilities', 'sqale_rating')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'sqale_index' THEN metric_value END) as tech_debt_mins,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(recorded_at) as last_recorded\nFROM recent WHERE rn = 1\nGROUP BY app_identifier\nORDER BY code_smells DESC NULLS LAST;",
+    "project_key": null
+  },
+
+  "Q118": {
+    "category": "TIME_ALL",
+    "mode": "default",
+    "description": "All metrics from last 30 days; Code quality past month; Monthly quality status; Recent metrics; Quality trend last 30 days",
+    "keywords": ["all metrics", "metrics", "quality", "30 days", "last month", "past month", "monthly", "recent", "this month", "status"],
+    "sql": "WITH recent AS (\n  SELECT app_identifier, metric_type, metric_value, recorded_at,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND recorded_at >= NOW() - INTERVAL '30 days'\n    AND metric_type IN ('bugs', 'code_smells', 'coverage', 'reliability_rating', 'security_rating', 'sqale_rating', 'vulnerabilities')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(recorded_at) as last_recorded\nFROM recent WHERE rn = 1\nGROUP BY app_identifier\nORDER BY bugs DESC NULLS LAST;",
+    "project_key": null
+  },
+
+  "Q119": {
+    "category": "TIME_ALL",
+    "mode": "default",
+    "description": "All metrics from last 60 days; Code quality past 2 months; Two month quality status; Quality trend last 60 days",
+    "keywords": ["all metrics", "metrics", "quality", "60 days", "2 months", "two months", "past 2 months", "last 60", "status"],
+    "sql": "WITH recent AS (\n  SELECT app_identifier, metric_type, metric_value, recorded_at,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND recorded_at >= NOW() - INTERVAL '60 days'\n    AND metric_type IN ('bugs', 'code_smells', 'coverage', 'reliability_rating', 'security_rating', 'sqale_rating', 'vulnerabilities')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(recorded_at) as last_recorded\nFROM recent WHERE rn = 1\nGROUP BY app_identifier\nORDER BY bugs DESC NULLS LAST;",
+    "project_key": null
+  },
+
+  "Q120": {
+    "category": "TIME_ALL",
+    "mode": "default",
+    "description": "All metrics from last 90 days; Code quality past quarter; Quarterly quality status; Quality trend last 3 months; Last quarter metrics",
+    "keywords": ["all metrics", "metrics", "quality", "90 days", "3 months", "quarterly", "quarter", "last quarter", "three months", "status"],
+    "sql": "WITH recent AS (\n  SELECT app_identifier, metric_type, metric_value, recorded_at,\n    ROW_NUMBER() OVER (PARTITION BY app_identifier, metric_type ORDER BY recorded_at DESC) as rn\n  FROM public.code_quality_metrics\n  WHERE source = 'SONARQUBE'\n    AND recorded_at >= NOW() - INTERVAL '90 days'\n    AND metric_type IN ('bugs', 'code_smells', 'coverage', 'reliability_rating', 'security_rating', 'sqale_rating', 'vulnerabilities')\n    AND (app_identifier LIKE ANY(ARRAY[<<PROJECT_PATTERNS>>]))\n)\nSELECT app_identifier,\n  MAX(CASE WHEN metric_type = 'bugs' THEN metric_value END) as bugs,\n  MAX(CASE WHEN metric_type = 'code_smells' THEN metric_value END) as code_smells,\n  MAX(CASE WHEN metric_type = 'vulnerabilities' THEN metric_value END) as vulnerabilities,\n  COALESCE(MAX(CASE WHEN metric_type = 'coverage' THEN metric_value END), 0) as coverage,\n  MAX(CASE WHEN metric_type = 'reliability_rating' THEN metric_value END) as reliability_rating,\n  MAX(CASE WHEN metric_type = 'security_rating' THEN metric_value END) as security_rating,\n  MAX(CASE WHEN metric_type = 'sqale_rating' THEN metric_value END) as maintainability_rating,\n  MAX(recorded_at) as last_recorded\nFROM recent WHERE rn = 1\nGROUP BY app_identifier\nORDER BY bugs DESC NULLS LAST;",
+    "project_key": null
+  }
+}

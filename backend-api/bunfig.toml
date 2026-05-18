@@ -1,0 +1,42 @@
+# Bun Configuration File
+# https://bun.sh/docs/runtime/bunfig
+
+[test]
+# Default test configuration
+preload = ["./src/mastra/__tests__/setup.ts"]
+
+# Test timeout in milliseconds (increased to 10 min for integration tests with tool calls)
+# Each MCP tool call can take up to 3 minutes
+timeout = 20000
+
+# Enable coverage collection
+coverage = false
+
+# Coverage thresholds (when coverage is enabled)
+coverageThreshold = { lines = 70, functions = 70, branches = 60 }
+
+# Test file patterns
+include = ["**/*.test.ts", "**/*.spec.ts"]
+
+# Exclude patterns
+exclude = ["node_modules/**", "dist/**", ".mastra/**"]
+
+# Retry failed tests
+retries = 0
+
+# Bail on first failure (useful for CI)
+bail = false
+
+[install]
+# Lockfile configuration
+lockfile = true
+save = true
+
+[bundle]
+# Bundle configuration for production builds
+minify = false
+sourcemap = "external"
+
+[run]
+# Runtime configuration
+smol = false

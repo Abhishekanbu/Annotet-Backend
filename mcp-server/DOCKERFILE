@@ -1,0 +1,32 @@
+# syntax=docker/dockerfile:1
+FROM python:3.11.10-slim-bullseye AS base
+
+# Install uv (modern Python package/dependency manager)
+FROM base AS builder
+RUN pip install uv==0.4.9
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
+
+# Set work directory
+WORKDIR /app
+
+# Copy project files
+COPY uv.lock pyproject.toml /app/
+RUN --mount=type=cache,target=/root/.cache/uv \
+  uv sync --frozen --no-install-project --no-dev
+
+# Copy source code
+COPY src/ /app/src/
+#RUN --mount=type=cache,target=/root/.cache/uv \
+#    uv pip install --frozen --no-dev
+
+FROM base
+# Install uv in the final image
+RUN pip install uv==0.4.9
+COPY --from=builder /app /app
+WORKDIR /app
+
+# Expose port (adjust if your server uses a different port)
+EXPOSE 8000
+
+# Run the main server with uvicorn (asyncio enabled)
+CMD ["uv", "run", "src/app.py"]

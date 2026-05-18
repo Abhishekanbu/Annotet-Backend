@@ -1,0 +1,32 @@
+[project]
+name = "mcp-server-local"
+version = "0.2.0"
+description = "MCP Server"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "devtools==0.12.2",
+    "ipykernel==6.29.5",
+    # langgraph removed - unused dependency with vulnerable langchain-core==0.3.72 transitive dep
+    # SQL Agents use direct OpenAI/Gemini APIs (see api/base_sql_agent/llm_generator.py)
+    "mcp[cli]==1.12.2",
+    "mistralai==1.9.3",
+    "openai==1.97.0",
+    # Google Cloud / Vertex AI dependencies (for Gemini provider)
+    "google-auth>=2.27.0",
+    "google-auth-oauthlib>=1.2.0",
+    "google-cloud-aiplatform>=1.42.0",
+    "openpyxl>=3.1.5",
+    "psycopg2-binary>=2.9.10",
+    "pydantic==2.11.7",
+    "async-timeout==5.0.1",
+    "aiohttp==3.11.12",
+    "requests==2.32.4",
+    "python-dotenv>=1.1.1",
+    "starlette==0.47.2",
+    "thefuzz>=0.22.1",
+    "scikit-learn>=1.6.1", # For TF-IDF vectorization in SQL Agent
+    "fastmcp>=2.11.2",
+    "python-dateutil>=2.8.0",  # For WHOIS date parsing in Umbrella domain investigation
+]
+

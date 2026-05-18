@@ -1,0 +1,156 @@
+{
+  "contentType": "remediation-progress",
+  "title": "Remediation Progress Analysis",
+  "subtitle": "Comparing vulnerability changes over past 30 days · Weighted by severity & age",
+  "summary": {
+    "netChange": 4901,
+    "avgChangePercent": -30.8,
+    "improvingCount": 5,
+    "decliningCount": 0,
+    "steadyCount": 0,
+    "stagnantCount": 0,
+    "totalCombinations": 5
+  },
+  "periodLabels": {
+    "lastMonth": "Dec 2025",
+    "currentMonth": "Jan 2026"
+  },
+  "combinations": [
+    {
+      "platform": "Windows",
+      "vulnType": "Non-OS",
+      "location": "AWS",
+      "lastMonth": {
+        "zeroDay": { "age0": 0, "age60": 0, "age90": 0 },
+        "critical": { "age0": 10, "age60": 25, "age90": 31 },
+        "high": { "age0": 50, "age60": 120, "age90": 177 },
+        "others": { "age0": 200, "age60": 400, "age90": 464 }
+      },
+      "current": {
+        "zeroDay": { "age0": 0, "age60": 0, "age90": 0 },
+        "critical": { "age0": 5, "age60": 15, "age90": 46 },
+        "high": { "age0": 30, "age60": 80, "age90": 237 },
+        "others": { "age0": 150, "age60": 300, "age90": 614 }
+      },
+      "trend": [2273, 2273, 2273, 1477, 1477, 1477],
+      "status": "improving"
+    },
+    {
+      "platform": "Windows",
+      "vulnType": "Non-OS",
+      "location": "OnPrem",
+      "lastMonth": {
+        "zeroDay": { "age0": 0, "age60": 0, "age90": 0 },
+        "critical": { "age0": 100, "age60": 200, "age90": 280 },
+        "high": { "age0": 300, "age60": 800, "age90": 1042 },
+        "others": { "age0": 1500, "age60": 3000, "age90": 4254 }
+      },
+      "current": {
+        "zeroDay": { "age0": 0, "age60": 0, "age90": 0 },
+        "critical": { "age0": 80, "age60": 150, "age90": 350 },
+        "high": { "age0": 250, "age60": 600, "age90": 1292 },
+        "others": { "age0": 1200, "age60": 2200, "age90": 1483 }
+      },
+      "trend": [11476, 11476, 11476, 7605, 7605, 7605],
+      "status": "improving"
+    },
+    {
+      "platform": "Linux",
+      "vulnType": "Non-OS",
+      "location": "OnPrem",
+      "lastMonth": {
+        "zeroDay": { "age0": 0, "age60": 0, "age90": 0 },
+        "critical": { "age0": 1, "age60": 1, "age90": 1 },
+        "high": { "age0": 2, "age60": 2, "age90": 2 },
+        "others": { "age0": 100, "age60": 200, "age90": 253 }
+      },
+      "current": {
+        "zeroDay": { "age0": 0, "age60": 0, "age90": 0 },
+        "critical": { "age0": 0, "age60": 1, "age90": 2 },
+        "high": { "age0": 1, "age60": 2, "age90": 3 },
+        "others": { "age0": 80, "age60": 150, "age90": 323 }
+      },
+      "trend": [754, 754, 754, 562, 562, 562],
+      "status": "improving"
+    },
+    {
+      "platform": "Windows",
+      "vulnType": "Non-OS",
+      "location": "Ashburn",
+      "lastMonth": {
+        "zeroDay": { "age0": 0, "age60": 0, "age90": 0 },
+        "critical": { "age0": 0, "age60": 1, "age90": 1 },
+        "high": { "age0": 5, "age60": 8, "age90": 9 },
+        "others": { "age0": 20, "age60": 30, "age90": 30 }
+      },
+      "current": {
+        "zeroDay": { "age0": 0, "age60": 0, "age90": 0 },
+        "critical": { "age0": 0, "age60": 0, "age90": 2 },
+        "high": { "age0": 3, "age60": 5, "age90": 7 },
+        "others": { "age0": 15, "age60": 20, "age90": 19 }
+      },
+      "trend": [104, 104, 104, 71, 71, 71],
+      "status": "improving"
+    },
+    {
+      "platform": "Windows",
+      "vulnType": "Non-OS",
+      "location": "Oracle",
+      "lastMonth": {
+        "zeroDay": { "age0": 0, "age60": 0, "age90": 0 },
+        "critical": { "age0": 0, "age60": 2, "age90": 4 },
+        "high": { "age0": 5, "age60": 10, "age90": 14 },
+        "others": { "age0": 10, "age60": 10, "age90": 12 }
+      },
+      "current": {
+        "zeroDay": { "age0": 0, "age60": 0, "age90": 0 },
+        "critical": { "age0": 0, "age60": 1, "age90": 5 },
+        "high": { "age0": 4, "age60": 8, "age90": 12 },
+        "others": { "age0": 8, "age60": 10, "age90": 10 }
+      },
+      "trend": [67, 67, 67, 58, 58, 58],
+      "status": "improving"
+    }
+  ],
+  "topPerformers": [
+    {
+      "platform": "Windows",
+      "vulnType": "Non-OS",
+      "location": "AWS",
+      "status": "improving"
+    },
+    {
+      "platform": "Windows",
+      "vulnType": "Non-OS",
+      "location": "OnPrem",
+      "status": "improving"
+    },
+    {
+      "platform": "Linux",
+      "vulnType": "Non-OS",
+      "location": "OnPrem",
+      "status": "improving"
+    }
+  ],
+  "bottomPerformers": [
+    {
+      "platform": "Windows",
+      "vulnType": "Non-OS",
+      "location": "Oracle",
+      "status": "improving"
+    },
+    {
+      "platform": "Windows",
+      "vulnType": "Non-OS",
+      "location": "Ashburn",
+      "status": "improving"
+    },
+    {
+      "platform": "Linux",
+      "vulnType": "Non-OS",
+      "location": "OnPrem",
+      "status": "improving"
+    }
+  ],
+  "generatedAt": "2026-01-31T10:30:00.000Z"
+}

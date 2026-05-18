@@ -1,0 +1,212 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+#  Usually these files are written by a python script from a template
+#  before PyInstaller builds the exe, so as to inject date/other infos into it.
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+coverage.xml
+*.coveragerc
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+#   According to pypa/pipenv#598, it's recommended to include Pipfile.lock in version control.
+#   However, in case of collaboration, if having platform-specific dependencies or dependencies
+#   having no cross-platform support, pipenv may install dependencies that don't work, or not
+#   install all needed dependencies.
+#Pipfile.lock
+
+# PEP 582; used by e.g. github.com/David-OConnor/pyflow
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Uvicorn specific
+*.sock
+.pytest_cache/
+.uvicorn/
+
+# VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# PyCharm
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.directory
+.trash-*
+.cache
+.cache/
+.cache/*
+.cache/pre-commit/*
+
+# Logs
+*.log
+logs/
+
+# Local development
+local*.yml
+local*.yaml
+local*.json
+
+# Migration planning documents
+MIGRATION.md
+
+# Secrets
+secrets.yml
+secrets.yaml
+secrets.json
+*.env
+.env.local
+.env.*.local
+
+# Database files
+*.db
+*.sqlite
+*.sql
+*.dump
+data/*
+
+# Byte-compiled / optimized files for production
+*.pyc
+*.pyo
+
+# Examples directory
+examples/
+
+# Keep unit tests, ignore test artifacts
+# tests/  # Removed - unit tests should be version controlled
+
+# ======================
+# PR #85 Additions
+# ======================
+
+# Backup files (query library versions)
+*.backup
+*.bak
+snyk_query_library.json.*
+
+# Test documentation (auto-generated)
+tests/*.md
+tests/**/*.md
+src/tests/*.md
+src/tests/**/*.md
+QUICK_TEST_GUIDE.md
+
+# SQL debugging artifacts
+*.sql.log
+llm_prompts.txt
+validation_errors.json
+
+# Local test data
+test_queries.json
+local_test_*.py
+debug_*.log
+
+# Database dumps from testing
+db_backup_*.dump
+schema_*.sql
+.claude/settings.local.json

@@ -1,0 +1,89 @@
+# Docker compose file for MCP client and server
+
+services:
+  # --- The Python Server ---
+  mcpserver:
+    # pre-built image for the server
+    #image: demo-mcp-server:v1
+    # build new image for server
+    build:
+      context: ../annotetsec-agentic-mcp-servers-repo
+      dockerfile: DOCKERFILE
+    ports:
+      - "8000:8000"
+    # Mount data mapping using volume, eq to '-v /root/data:/app/src/data'
+    volumes:
+      - /root/data:/app/src/data
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 2G
+
+  # --- OPA Authorization Server (sidecar) ---
+  opa:
+    image: openpolicyagent/opa:latest
+    user: "0"
+    expose:
+      - "8181"
+    volumes:
+      - ./opa/policies:/policies:ro
+    command:
+      - "run"
+      - "--server"
+      - "--addr=0.0.0.0:8181"
+      - "--log-level=info"
+      - "--set=decision_logs.console=true"
+      - "/policies/main.rego"
+      - "/policies/data.json"
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
+
+  # --- Scheduler Service (Python/FastAPI) ---
+  scheduler:
+    build:
+      context: .
+      dockerfile: scheduler/Dockerfile
+    expose:
+      - "8080"
+    env_file:
+      - .env
+    depends_on:
+      - mcpserver
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 1G
+
+  # --- The Bun Client ---
+  client:
+    build:
+      context: .
+      dockerfile: DOCKERFILE
+    ports:
+      - "4000:4000"
+    # 'depends_on' ensures the 'server' service is started before the 'client'
+    depends_on:
+      mcpserver:
+        condition: service_started
+      opa:
+        condition: service_started
+    restart: on-failure
+    # This is how the client finds the server
+    command: sh -c "sleep 10 && bun run /usr/src/mastra/index.ts"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 3G

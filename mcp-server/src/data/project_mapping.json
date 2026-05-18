@@ -1,0 +1,138 @@
+{
+    "orion-portal": {
+        "snyk": null,
+        "jira": null,
+        "jira_jql": null,
+        "sonarqube": "com.demo:orion-portal-frontend,com.demo:orion-portal-api",
+        "datadog_rum": "a1b2c3d4-0001-4000-8000-000000000001",
+        "datadog_apm": null,
+        "servicenow": null,
+        "statuspage": null,
+        "site24x7": null,
+        "synonyms": [
+            "orion-portal",
+            "orion portal",
+            "orion",
+            "orion web"
+        ]
+    },
+    "helios-checkout": {
+        "snyk": null,
+        "jira": null,
+        "jira_jql": null,
+        "sonarqube": "com.demo:helios-checkout-api,com.demo:helios-checkout-worker",
+        "datadog_rum": "a1b2c3d4-0002-4000-8000-000000000002",
+        "datadog_apm": "helios-checkout-api,helios-checkout-worker",
+        "servicenow": null,
+        "statuspage": null,
+        "site24x7": null,
+        "synonyms": [
+            "helios-checkout",
+            "helios checkout",
+            "helios",
+            "checkout"
+        ]
+    },
+    "nebula-catalog": {
+        "snyk": null,
+        "jira": null,
+        "jira_jql": null,
+        "sonarqube": "com.demo:nebula-catalog-frontend,com.demo:nebula-catalog-service",
+        "datadog_rum": "a1b2c3d4-0003-4000-8000-000000000003,a1b2c3d4-0003-4000-8000-000000000013",
+        "datadog_apm": null,
+        "servicenow": null,
+        "statuspage": null,
+        "site24x7": null,
+        "synonyms": [
+            "nebula-catalog",
+            "nebula catalog",
+            "nebula",
+            "catalog"
+        ]
+    },
+    "aurora-search": {
+        "snyk": null,
+        "jira": null,
+        "jira_jql": null,
+        "sonarqube": "com.demo:aurora-search-api,com.demo:aurora-indexer",
+        "datadog_rum": null,
+        "datadog_apm": "aurora-search-api,aurora-indexer",
+        "servicenow": null,
+        "statuspage": null,
+        "site24x7": null,
+        "synonyms": [
+            "aurora-search",
+            "aurora search",
+            "aurora",
+            "search service"
+        ]
+    },
+    "titan-billing": {
+        "snyk": null,
+        "jira": null,
+        "jira_jql": null,
+        "sonarqube": "com.demo:titan-billing-api,com.demo:titan-billing-worker,com.demo:titan-billing-scheduler",
+        "datadog_rum": null,
+        "datadog_apm": "titan-billing-api,titan-billing-worker,titan-billing-scheduler",
+        "servicenow": null,
+        "statuspage": null,
+        "site24x7": null,
+        "synonyms": [
+            "titan-billing",
+            "titan billing",
+            "titan",
+            "billing"
+        ]
+    },
+    "vega-analytics": {
+        "snyk": null,
+        "jira": null,
+        "jira_jql": null,
+        "sonarqube": "com.demo:vega-analytics-ingest,com.demo:vega-analytics-query",
+        "datadog_rum": "a1b2c3d4-0006-4000-8000-000000000006",
+        "datadog_apm": "vega-analytics-ingest,vega-analytics-query",
+        "servicenow": null,
+        "statuspage": null,
+        "site24x7": null,
+        "synonyms": [
+            "vega-analytics",
+            "vega analytics",
+            "vega",
+            "analytics"
+        ]
+    },
+    "lyra-notifications": {
+        "snyk": null,
+        "jira": null,
+        "jira_jql": null,
+        "sonarqube": "com.demo:lyra-notifications-api,com.demo:lyra-notifications-sender",
+        "datadog_rum": null,
+        "datadog_apm": "lyra-notifications-api,lyra-notifications-sender",
+        "servicenow": null,
+        "statuspage": null,
+        "site24x7": null,
+        "synonyms": [
+            "lyra-notifications",
+            "lyra notifications",
+            "lyra",
+            "notifications"
+        ]
+    },
+    "atlas-identity": {
+        "snyk": null,
+        "jira": null,
+        "jira_jql": null,
+        "sonarqube": "com.demo:atlas-identity-auth,com.demo:atlas-identity-session",
+        "datadog_rum": "a1b2c3d4-0008-4000-8000-000000000008",
+        "datadog_apm": "atlas-identity-auth,atlas-identity-session",
+        "servicenow": null,
+        "statuspage": null,
+        "site24x7": null,
+        "synonyms": [
+            "atlas-identity",
+            "atlas identity",
+            "atlas",
+            "identity"
+        ]
+    }
+}

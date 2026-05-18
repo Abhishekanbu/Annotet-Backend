@@ -1,0 +1,145 @@
+{
+  "group_permissions": {
+    "SSO_AnnotetPulse_Admin": {
+      "description": "Global Administrator — Full access to all data, features, servers, and domains",
+      "mcp_servers": ["sprintdata", "quality", "functional", "performance", "vulnerability", "snyk", "operational", "umbrella", "sentinelone", "silverfort"],
+      "features": ["overall_quality_score_calculator", "code_quality_score_calculator", "functional_quality_score_calculator", "performance_score_calculator", "sprint_score_calculator", "permission_management_console", "what_if_modeling", "team_comparison", "data_import_job_scheduler"],
+      "domain": "all"
+    },
+    "SSO_AnnotetPulse_User": {
+      "description": "Global User — Read access across all domains and core features",
+      "mcp_servers": ["sprintdata", "quality", "functional", "performance", "vulnerability", "snyk", "operational"],
+      "features": ["what_if_modeling", "team_comparison"],
+      "domain": "all"
+    },
+    "SSO_AnnotetPulse_SprintAdmin": {
+      "description": "Sprint Admin — Sprint management with full admin capabilities",
+      "mcp_servers": ["sprintdata"],
+      "features": ["sprint_score_calculator", "overall_quality_score_calculator", "what_if_modeling", "team_comparison"],
+      "domain": "all"
+    },
+    "SSO_AnnotetPulse_SprintUser": {
+      "description": "Sprint User — Sprint metrics viewer",
+      "mcp_servers": ["sprintdata"],
+      "features": ["what_if_modeling", "team_comparison"],
+      "domain": "all"
+    },
+    "SSO_AnnotetPulse_CSecAdmin": {
+      "description": "Cybersecurity Admin — Security posture administration and vulnerability management",
+      "mcp_servers": ["vulnerability", "snyk", "quality", "umbrella", "sentinelone", "silverfort"],
+      "features": ["overall_quality_score_calculator", "code_quality_score_calculator", "what_if_modeling", "team_comparison"],
+      "domain": "all"
+    },
+    "SSO_AnnotetPulse_CSecUser": {
+      "description": "Cybersecurity User — Security metrics viewer",
+      "mcp_servers": ["vulnerability", "snyk", "quality"],
+      "features": ["what_if_modeling", "team_comparison"],
+      "domain": "all"
+    },
+    "SSO_AnnotetPulse_QAAdmin": {
+      "description": "QA Admin — Quality assurance administration across all domains",
+      "mcp_servers": ["quality", "functional", "performance", "snyk", "umbrella", "sentinelone", "silverfort"],
+      "features": ["overall_quality_score_calculator", "code_quality_score_calculator", "functional_quality_score_calculator", "performance_score_calculator", "what_if_modeling", "team_comparison"],
+      "domain": "all"
+    },
+    "SSO_AnnotetPulse_QAUser": {
+      "description": "QA User — Quality assurance metrics viewer across all domains",
+      "mcp_servers": ["quality", "functional", "performance", "snyk"],
+      "features": ["what_if_modeling", "team_comparison"],
+      "domain": "all"
+    },
+    "SSO_AnnotetPulse_QABackOfficeUser": {
+      "description": "QA BackOffice Domain User — Quality assurance metrics viewer scoped to BackOffice domain",
+      "mcp_servers": ["quality", "functional", "performance", "snyk"],
+      "features": ["what_if_modeling", "team_comparison"],
+      "domain": "ce_backoffice"
+    },
+    "SSO_Annotet_Admins": {
+      "description": "Annotet Administrator — Full access to all data, features, servers, and domains",
+      "mcp_servers": ["sprintdata", "quality", "functional", "performance", "vulnerability", "snyk", "operational", "umbrella", "sentinelone", "silverfort"],
+      "features": ["overall_quality_score_calculator", "code_quality_score_calculator", "functional_quality_score_calculator", "performance_score_calculator", "sprint_score_calculator", "permission_management_console", "what_if_modeling", "team_comparison", "data_import_job_scheduler"],
+      "domain": "all"
+    },
+    "idp_super_admin": {
+      "description": "IDP Super Administrator — Identity provider super admin with elevated access to security and operational data",
+      "mcp_servers": ["vulnerability", "snyk", "operational", "quality", "umbrella", "sentinelone", "silverfort"],
+      "features": ["overall_quality_score_calculator", "permission_management_console", "what_if_modeling", "team_comparison", "data_import_job_scheduler"],
+      "domain": "all"
+    }
+  },
+
+  "mcp_servers": {
+    "sprintdata": {
+      "description": "Sprint metrics, velocity, story points, team performance",
+      "data_source": "postgres_db",
+      "underlying_tools": ["jira"]
+    },
+    "quality": {
+      "description": "Code quality - coverage, tech debt, code smells",
+      "data_source": "postgres_db",
+      "underlying_tools": ["sonarqube"]
+    },
+    "functional": {
+      "description": "Functional defects - density, aging, trends",
+      "data_source": "postgres_db",
+      "underlying_tools": ["jira"]
+    },
+    "performance": {
+      "description": "APM metrics - latency, error rates, SLA compliance",
+      "data_source": "postgres_db",
+      "underlying_tools": ["datadog"]
+    },
+    "vulnerability": {
+      "description": "Vulnerability analysis - CVEs, cloud findings, remediation",
+      "data_source": "postgres_db",
+      "underlying_tools": ["qualys", "wiz", "zscaler", "rubrik", "servicenow"]
+    },
+    "snyk": {
+      "description": "Dependency vulnerabilities - library CVEs, license issues",
+      "data_source": "postgres_db",
+      "underlying_tools": ["snyk"]
+    },
+    "operational": {
+      "description": "Operational posture - uptime, incidents, alerts (DIRECT API)",
+      "data_source": "direct_api",
+      "underlying_tools": ["servicenow", "opsgenie", "site24x7", "statuspage"]
+    },
+    "umbrella": {
+      "description": "DNS security - Cisco Umbrella endpoint coverage, compliance, block lists",
+      "data_source": "postgres_db",
+      "underlying_tools": ["umbrella"]
+    },
+    "sentinelone": {
+      "description": "Endpoint security - SentinelOne agent coverage, compliance, threats",
+      "data_source": "postgres_db",
+      "underlying_tools": ["sentinelone"]
+    },
+    "silverfort": {
+      "description": "Identity security - Silverfort service account protection, MFA policies, incidents",
+      "data_source": "postgres_db",
+      "underlying_tools": ["silverfort"]
+    }
+  },
+
+  "features": {
+    "overall_quality_score_calculator": "Overall quality score calculation across all dimensions",
+    "code_quality_score_calculator": "Code quality score calculation (SonarQube metrics)",
+    "functional_quality_score_calculator": "Functional quality score calculation (defect metrics)",
+    "performance_score_calculator": "Performance score calculation (APM metrics)",
+    "sprint_score_calculator": "Sprint score calculation (velocity and delivery)",
+    "permission_management_console": "Admin console for managing user permissions and roles",
+    "what_if_modeling": "Scenario-based impact analysis and what-if simulations",
+    "team_comparison": "Cross-team performance benchmarking and comparison",
+    "data_import_job_scheduler": "Data import job scheduling and configuration management"
+  },
+
+  "domains": {
+    "ce_backoffice": "Backoffice",
+    "ecommerce": "ECommerce",
+    "digital": "Web Engineering",
+    "pmdm": "Product MDM",
+    "data_foundation": "Foundations & Data Engineering",
+    "platform_engineering": "Platform Engineering",
+    "customer_engineering": "Customer Engineering"
+  }
+}

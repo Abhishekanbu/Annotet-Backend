@@ -1,0 +1,25 @@
+# Use the official Bun image as a base image
+FROM oven/bun:1
+
+# Set the working directory in the container
+WORKDIR /usr/src/mastra
+# Create a single directory
+RUN mkdir /usr/src/data
+
+# Copy package.json and bun.lock first for better caching
+COPY package.json bun.lock ./
+
+# Install dependencies
+RUN bun install --frozen-lockfile
+
+# Copy the rest of the application code
+COPY src/mastra /usr/src/mastra
+COPY src/data /usr/src/data
+COPY src/data /usr/src/mastra/src/data
+COPY .env ./
+
+# Expose the port your app runs on (update if needed)
+EXPOSE 4000
+
+# The command to run the application
+CMD ["bun", "run", "/usr/src/mastra/index.ts"]

@@ -1,0 +1,2632 @@
+{
+  "metadata": {
+    "query_library_version": "2.0",
+    "version": "1.0",
+    "created_date": "2026-02-06",
+    "last_updated": "2026-02-09",
+    "total_queries": 141,
+    "modes": ["jira", "sprint"],
+    "verified_projects": [
+      "CDI",
+      "SFDC",
+      "BF",
+      "DWUS",
+      "RCOCA",
+      "AE",
+      "TRID",
+      "SFCC",
+      "SB",
+      "FOIS",
+      "DSB",
+      "GG"
+    ],
+    "database": {
+      "host": "annotet-dev.cwqkmgus00i6.us-east-1.rds.amazonaws.com",
+      "table": "public.functional_quality_metrics",
+      "port": 5432,
+      "database": "data-ingestion",
+      "user_client": "annotetrepuser",
+      "user_server": "svc_annot_dev"
+    },
+    "source": "Manual verification and testing - 12 verified projects",
+    "verified_date": "2026-02-06",
+    "data_stats": {
+      "total_records": 151267,
+      "unique_projects": 12,
+      "bug_records": 18637,
+      "date_range": "2014-06-05 to 2026-01-07"
+    },
+    "keywords_optimized": true,
+    "keywords_optimization_date": "2026-02-06",
+    "keywords_strategy": "3-layer: Domain-specific + Project synonyms, TF-IDF optimized"
+  },
+  "categories": {
+    "basic_count": "Q1-Q12: Basic bug counts per project",
+    "priority_analysis": "Q13-Q24: Priority analysis (Critical/Blocker) per project",
+    "created_last_7_days": "Q25-Q36: Bugs created in last 7 days per project",
+    "created_last_15_days": "Q37-Q48: Bugs created in last 15 days per project",
+    "created_last_30_days": "Q49-Q60: Bugs created in last 30 days per project",
+    "open_over_60_days": "Q61-Q72: Aging bugs older than 60 days per project",
+    "critical_blocker_only": "Q73-Q84: Critical/Blocker defects only per project",
+    "environment_analysis": "Q85-Q96, Q99-Q101: QA vs Prod environment analysis",
+    "status_tracking": "Q97-Q98, Q113-Q125: By status (Open, In Progress, etc.)",
+    "top_k_projects": "Q126-Q135: Project rankings - highest bug counts",
+    "bottom_k_projects": "Q136-Q141: Project rankings - lowest bug counts (best performers)"
+  },
+  "queries": {
+    "Q1": {
+      "category": "BASIC_COUNT",
+      "mode": "jira",
+      "description": "How many bugs does CDI have; Total bug count for CDI; Count all bugs in CDI; CDI bug statistics; Show CDI bug count; CDI total defects; What is CDI bug count; CDI open bugs; How many open defects CDI; CDI quality statistics; CDI critical and major count; CDI functional quality; Show CDI bug breakdown by priority; CDI Jira open bugs",
+      "keywords": [
+        "cdi",
+        "cmdm",
+        "customer mdm",
+        "count",
+        "how many",
+        "total",
+        "bugs",
+        "defects",
+        "issues",
+        "jira",
+        "open"
+      ],
+      "project_key": "cdi",
+      "sql": "WITH bug_summary AS (\n    SELECT\n        SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key,\n        LOWER(priority) as priority,\n        COUNT(*) as total_bugs,\n        COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs\n    FROM public.functional_quality_metrics\n    WHERE source = 'JIRA'\n        AND LOWER(app_identifier) IN (<<PROJECT_IDS>>)\n        AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage')\n    GROUP BY project_key, LOWER(priority)\n)\nSELECT\n    project_key,\n    SUM(total_bugs) as total_bugs,\n    SUM(open_bugs) as open_bugs,\n    SUM(CASE WHEN priority = 'blocker' THEN open_bugs ELSE 0 END) as blocker,\n    SUM(CASE WHEN priority = 'critical' THEN open_bugs ELSE 0 END) as critical,\n    SUM(CASE WHEN priority = 'major' THEN open_bugs ELSE 0 END) as major,\n    SUM(CASE WHEN priority = 'high' THEN open_bugs ELSE 0 END) as high,\n    SUM(CASE WHEN priority = 'medium' THEN open_bugs ELSE 0 END) as medium,\n    SUM(CASE WHEN priority = 'minor' THEN open_bugs ELSE 0 END) as minor\nFROM bug_summary\nGROUP BY project_key;"
+    },
+    "Q2": {
+      "category": "BASIC_COUNT",
+      "mode": "jira",
+      "description": "How many bugs does SFDC have; Total bug count for SFDC; Count all bugs in SFDC; SFDC bug statistics; SFDC defect count; SFDC Salesforce bugs; Salesforce CRM bugs; SFDC total open defects",
+      "keywords": [
+        "sfdc",
+        "salesforce",
+        "crm",
+        "count",
+        "how many",
+        "total",
+        "bugs",
+        "defects",
+        "open"
+      ],
+      "project_key": "sfdc",
+      "sql": "WITH bug_summary AS (\n    SELECT\n        SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key,\n        LOWER(priority) as priority,\n        COUNT(*) as total_bugs,\n        COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs\n    FROM public.functional_quality_metrics\n    WHERE source = 'JIRA'\n        AND LOWER(app_identifier) IN (<<PROJECT_IDS>>)\n        AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage')\n    GROUP BY project_key, LOWER(priority)\n)\nSELECT\n    project_key,\n    SUM(total_bugs) as total_bugs,\n    SUM(open_bugs) as open_bugs,\n    SUM(CASE WHEN priority = 'blocker' THEN open_bugs ELSE 0 END) as blocker,\n    SUM(CASE WHEN priority = 'critical' THEN open_bugs ELSE 0 END) as critical,\n    SUM(CASE WHEN priority = 'major' THEN open_bugs ELSE 0 END) as major,\n    SUM(CASE WHEN priority = 'high' THEN open_bugs ELSE 0 END) as high,\n    SUM(CASE WHEN priority = 'medium' THEN open_bugs ELSE 0 END) as medium,\n    SUM(CASE WHEN priority = 'minor' THEN open_bugs ELSE 0 END) as minor\nFROM bug_summary\nGROUP BY project_key;"
+    },
+    "Q3": {
+      "category": "BASIC_COUNT",
+      "mode": "jira",
+      "description": "How many bugs does Bookfairs have; BF bug count; Bookfairs defects; BF total bugs; Bookfairs quality statistics",
+      "keywords": [
+        "bookfairs",
+        "bf",
+        "bookfair",
+        "count",
+        "how many",
+        "total",
+        "bugs"
+      ],
+      "project_key": "bf",
+      "sql": "WITH bug_summary AS (\n    SELECT\n        SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key,\n        LOWER(priority) as priority,\n        COUNT(*) as total_bugs,\n        COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs\n    FROM public.functional_quality_metrics\n    WHERE source = 'JIRA'\n        AND LOWER(app_identifier) IN (<<PROJECT_IDS>>)\n        AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage')\n    GROUP BY project_key, LOWER(priority)\n)\nSELECT\n    project_key,\n    SUM(total_bugs) as total_bugs,\n    SUM(open_bugs) as open_bugs,\n    SUM(CASE WHEN priority = 'blocker' THEN open_bugs ELSE 0 END) as blocker,\n    SUM(CASE WHEN priority = 'critical' THEN open_bugs ELSE 0 END) as critical,\n    SUM(CASE WHEN priority = 'major' THEN open_bugs ELSE 0 END) as major,\n    SUM(CASE WHEN priority = 'high' THEN open_bugs ELSE 0 END) as high\nFROM bug_summary\nGROUP BY project_key;"
+    },
+    "Q4": {
+      "category": "BASIC_COUNT",
+      "mode": "jira",
+      "description": "How many bugs does DWUS have; Total bug count for DWUS; Count all bugs in DWUS; DWUS bug statistics; Show DWUS bug count; DWUS total defects; What is DWUS bug count; DWUS open bugs; How many open defects DWUS; DWUS quality statistics; DWUS critical and major count; DWUS functional quality; Show DWUS bug breakdown by priority; DWUS Jira open bugs; Data Warehouse bug count; DW defect statistics",
+      "keywords": [
+        "dwus",
+        "data warehouse",
+        "dw",
+        "count",
+        "how many",
+        "total",
+        "bugs",
+        "defects",
+        "issues",
+        "jira",
+        "open"
+      ],
+      "project_key": "dwus",
+      "sql": "WITH bug_summary AS (\n    SELECT\n        SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key,\n        LOWER(priority) as priority,\n        COUNT(*) as total_bugs,\n        COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs\n    FROM public.functional_quality_metrics\n    WHERE source = 'JIRA'\n        AND LOWER(app_identifier) IN (<<PROJECT_IDS>>)\n        AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage')\n    GROUP BY project_key, LOWER(priority)\n)\nSELECT\n    project_key,\n    SUM(total_bugs) as total_bugs,\n    SUM(open_bugs) as open_bugs,\n    SUM(CASE WHEN priority = 'blocker' THEN open_bugs ELSE 0 END) as blocker,\n    SUM(CASE WHEN priority = 'critical' THEN open_bugs ELSE 0 END) as critical,\n    SUM(CASE WHEN priority = 'major' THEN open_bugs ELSE 0 END) as major,\n    SUM(CASE WHEN priority = 'high' THEN open_bugs ELSE 0 END) as high,\n    SUM(CASE WHEN priority = 'medium' THEN open_bugs ELSE 0 END) as medium,\n    SUM(CASE WHEN priority = 'minor' THEN open_bugs ELSE 0 END) as minor\nFROM bug_summary\nGROUP BY project_key;"
+    },
+    "Q5": {
+      "category": "BASIC_COUNT",
+      "mode": "jira",
+      "description": "How many bugs does RCOCA have; Total bug count for RCOCA; Count all bugs in RCOCA; RCOCA bug statistics; Show RCOCA bug count; RCOCA total defects; What is RCOCA bug count; RCOCA open bugs; How many open defects RCOCA; RCOCA quality statistics; RCOCA critical and major count; RCOCA functional quality; Show RCOCA bug breakdown by priority; RCOCA Jira open bugs; Reading Clubs bug count; RC defect statistics",
+      "keywords": [
+        "rcoca",
+        "reading clubs",
+        "rc",
+        "count",
+        "how many",
+        "total",
+        "bugs",
+        "defects",
+        "issues",
+        "jira",
+        "open"
+      ],
+      "project_key": "rcoca",
+      "sql": "WITH bug_summary AS (\n    SELECT\n        SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key,\n        LOWER(priority) as priority,\n        COUNT(*) as total_bugs,\n        COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs\n    FROM public.functional_quality_metrics\n    WHERE source = 'JIRA'\n        AND LOWER(app_identifier) IN (<<PROJECT_IDS>>)\n        AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage')\n    GROUP BY project_key, LOWER(priority)\n)\nSELECT\n    project_key,\n    SUM(total_bugs) as total_bugs,\n    SUM(open_bugs) as open_bugs,\n    SUM(CASE WHEN priority = 'blocker' THEN open_bugs ELSE 0 END) as blocker,\n    SUM(CASE WHEN priority = 'critical' THEN open_bugs ELSE 0 END) as critical,\n    SUM(CASE WHEN priority = 'major' THEN open_bugs ELSE 0 END) as major,\n    SUM(CASE WHEN priority = 'high' THEN open_bugs ELSE 0 END) as high,\n    SUM(CASE WHEN priority = 'medium' THEN open_bugs ELSE 0 END) as medium,\n    SUM(CASE WHEN priority = 'minor' THEN open_bugs ELSE 0 END) as minor\nFROM bug_summary\nGROUP BY project_key;"
+    },
+    "Q6": {
+      "category": "BASIC_COUNT",
+      "mode": "jira",
+      "description": "How many bugs does AE have; Total bug count for AE; Count all bugs in AE; AE bug statistics; Show AE bug count; AE total defects; What is AE bug count; AE open bugs; How many open defects AE; AE quality statistics; AE critical and major count; AE functional quality; Show AE bug breakdown by priority; AE Jira open bugs; AEM bug count; Adobe defect statistics",
+      "keywords": [
+        "ae",
+        "aem",
+        "adobe",
+        "count",
+        "how many",
+        "total",
+        "bugs",
+        "defects",
+        "issues",
+        "jira",
+        "open"
+      ],
+      "project_key": "ae",
+      "sql": "WITH bug_summary AS (\n    SELECT\n        SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key,\n        LOWER(priority) as priority,\n        COUNT(*) as total_bugs,\n        COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs\n    FROM public.functional_quality_metrics\n    WHERE source = 'JIRA'\n        AND LOWER(app_identifier) IN (<<PROJECT_IDS>>)\n        AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage')\n    GROUP BY project_key, LOWER(priority)\n)\nSELECT\n    project_key,\n    SUM(total_bugs) as total_bugs,\n    SUM(open_bugs) as open_bugs,\n    SUM(CASE WHEN priority = 'blocker' THEN open_bugs ELSE 0 END) as blocker,\n    SUM(CASE WHEN priority = 'critical' THEN open_bugs ELSE 0 END) as critical,\n    SUM(CASE WHEN priority = 'major' THEN open_bugs ELSE 0 END) as major,\n    SUM(CASE WHEN priority = 'high' THEN open_bugs ELSE 0 END) as high,\n    SUM(CASE WHEN priority = 'medium' THEN open_bugs ELSE 0 END) as medium,\n    SUM(CASE WHEN priority = 'minor' THEN open_bugs ELSE 0 END) as minor\nFROM bug_summary\nGROUP BY project_key;"
+    },
+    "Q7": {
+      "category": "BASIC_COUNT",
+      "mode": "jira",
+      "description": "How many bugs does TRID have; Total bug count for TRID; Count all bugs in TRID; TRID bug statistics; Show TRID bug count; TRID total defects; What is TRID bug count; TRID open bugs; How many open defects TRID; TRID quality statistics; TRID critical and major count; TRID functional quality; Show TRID bug breakdown by priority; TRID Jira open bugs",
+      "keywords": [
+        "trid",
+        "count",
+        "how many",
+        "total",
+        "bugs",
+        "defects",
+        "issues",
+        "jira",
+        "open"
+      ],
+      "project_key": "trid",
+      "sql": "WITH bug_summary AS (\n    SELECT\n        SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key,\n        LOWER(priority) as priority,\n        COUNT(*) as total_bugs,\n        COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs\n    FROM public.functional_quality_metrics\n    WHERE source = 'JIRA'\n        AND LOWER(app_identifier) IN (<<PROJECT_IDS>>)\n        AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage')\n    GROUP BY project_key, LOWER(priority)\n)\nSELECT\n    project_key,\n    SUM(total_bugs) as total_bugs,\n    SUM(open_bugs) as open_bugs,\n    SUM(CASE WHEN priority = 'blocker' THEN open_bugs ELSE 0 END) as blocker,\n    SUM(CASE WHEN priority = 'critical' THEN open_bugs ELSE 0 END) as critical,\n    SUM(CASE WHEN priority = 'major' THEN open_bugs ELSE 0 END) as major,\n    SUM(CASE WHEN priority = 'high' THEN open_bugs ELSE 0 END) as high,\n    SUM(CASE WHEN priority = 'medium' THEN open_bugs ELSE 0 END) as medium,\n    SUM(CASE WHEN priority = 'minor' THEN open_bugs ELSE 0 END) as minor\nFROM bug_summary\nGROUP BY project_key;"
+    },
+    "Q8": {
+      "category": "BASIC_COUNT",
+      "mode": "jira",
+      "description": "How many bugs does SFCC have; Total bug count for SFCC; Count all bugs in SFCC; SFCC bug statistics; Show SFCC bug count; SFCC total defects; What is SFCC bug count; SFCC open bugs; How many open defects SFCC; SFCC quality statistics; SFCC critical and major count; SFCC functional quality; Show SFCC bug breakdown by priority; SFCC Jira open bugs; Salesforce Commerce bug count; SFCC ecommerce defects",
+      "keywords": [
+        "sfcc",
+        "salesforce commerce",
+        "commerce",
+        "ecommerce",
+        "count",
+        "how many",
+        "total",
+        "bugs",
+        "defects",
+        "issues",
+        "jira",
+        "open"
+      ],
+      "project_key": "sfcc",
+      "sql": "WITH bug_summary AS (\n    SELECT\n        SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key,\n        LOWER(priority) as priority,\n        COUNT(*) as total_bugs,\n        COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs\n    FROM public.functional_quality_metrics\n    WHERE source = 'JIRA'\n        AND LOWER(app_identifier) IN (<<PROJECT_IDS>>)\n        AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage')\n    GROUP BY project_key, LOWER(priority)\n)\nSELECT\n    project_key,\n    SUM(total_bugs) as total_bugs,\n    SUM(open_bugs) as open_bugs,\n    SUM(CASE WHEN priority = 'blocker' THEN open_bugs ELSE 0 END) as blocker,\n    SUM(CASE WHEN priority = 'critical' THEN open_bugs ELSE 0 END) as critical,\n    SUM(CASE WHEN priority = 'major' THEN open_bugs ELSE 0 END) as major,\n    SUM(CASE WHEN priority = 'high' THEN open_bugs ELSE 0 END) as high,\n    SUM(CASE WHEN priority = 'medium' THEN open_bugs ELSE 0 END) as medium,\n    SUM(CASE WHEN priority = 'minor' THEN open_bugs ELSE 0 END) as minor\nFROM bug_summary\nGROUP BY project_key;"
+    },
+    "Q9": {
+      "category": "BASIC_COUNT",
+      "mode": "jira",
+      "description": "How many bugs does SB have; Total bug count for SB; Count all bugs in SB; SB bug statistics; Show SB bug count; SB total defects; What is SB bug count; SB open bugs; How many open defects SB; SB quality statistics; SB critical and major count; SB functional quality; Show SB bug breakdown by priority; SB Jira open bugs",
+      "keywords": [
+        "sb",
+        "count",
+        "how many",
+        "total",
+        "bugs",
+        "defects",
+        "issues",
+        "jira",
+        "open"
+      ],
+      "project_key": "sb",
+      "sql": "WITH bug_summary AS (\n    SELECT\n        SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key,\n        LOWER(priority) as priority,\n        COUNT(*) as total_bugs,\n        COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs\n    FROM public.functional_quality_metrics\n    WHERE source = 'JIRA'\n        AND LOWER(app_identifier) IN (<<PROJECT_IDS>>)\n        AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage')\n    GROUP BY project_key, LOWER(priority)\n)\nSELECT\n    project_key,\n    SUM(total_bugs) as total_bugs,\n    SUM(open_bugs) as open_bugs,\n    SUM(CASE WHEN priority = 'blocker' THEN open_bugs ELSE 0 END) as blocker,\n    SUM(CASE WHEN priority = 'critical' THEN open_bugs ELSE 0 END) as critical,\n    SUM(CASE WHEN priority = 'major' THEN open_bugs ELSE 0 END) as major,\n    SUM(CASE WHEN priority = 'high' THEN open_bugs ELSE 0 END) as high,\n    SUM(CASE WHEN priority = 'medium' THEN open_bugs ELSE 0 END) as medium,\n    SUM(CASE WHEN priority = 'minor' THEN open_bugs ELSE 0 END) as minor\nFROM bug_summary\nGROUP BY project_key;"
+    },
+    "Q10": {
+      "category": "BASIC_COUNT",
+      "mode": "jira",
+      "description": "How many bugs does FOIS have; Total bug count for FOIS; Count all bugs in FOIS; FOIS bug statistics; Show FOIS bug count; FOIS total defects; What is FOIS bug count; FOIS open bugs; How many open defects FOIS; FOIS quality statistics; FOIS critical and major count; FOIS functional quality; Show FOIS bug breakdown by priority; FOIS Jira open bugs",
+      "keywords": [
+        "fois",
+        "count",
+        "how many",
+        "total",
+        "bugs",
+        "defects",
+        "issues",
+        "jira",
+        "open"
+      ],
+      "project_key": "fois",
+      "sql": "WITH bug_summary AS (\n    SELECT\n        SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key,\n        LOWER(priority) as priority,\n        COUNT(*) as total_bugs,\n        COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs\n    FROM public.functional_quality_metrics\n    WHERE source = 'JIRA'\n        AND LOWER(app_identifier) IN (<<PROJECT_IDS>>)\n        AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage')\n    GROUP BY project_key, LOWER(priority)\n)\nSELECT\n    project_key,\n    SUM(total_bugs) as total_bugs,\n    SUM(open_bugs) as open_bugs,\n    SUM(CASE WHEN priority = 'blocker' THEN open_bugs ELSE 0 END) as blocker,\n    SUM(CASE WHEN priority = 'critical' THEN open_bugs ELSE 0 END) as critical,\n    SUM(CASE WHEN priority = 'major' THEN open_bugs ELSE 0 END) as major,\n    SUM(CASE WHEN priority = 'high' THEN open_bugs ELSE 0 END) as high,\n    SUM(CASE WHEN priority = 'medium' THEN open_bugs ELSE 0 END) as medium,\n    SUM(CASE WHEN priority = 'minor' THEN open_bugs ELSE 0 END) as minor\nFROM bug_summary\nGROUP BY project_key;"
+    },
+    "Q11": {
+      "category": "BASIC_COUNT",
+      "mode": "jira",
+      "description": "How many bugs does DSB have; Total bug count for DSB; Count all bugs in DSB; DSB bug statistics; Show DSB bug count; DSB total defects; What is DSB bug count; DSB open bugs; How many open defects DSB; DSB quality statistics; DSB critical and major count; DSB functional quality; Show DSB bug breakdown by priority; DSB Jira open bugs",
+      "keywords": [
+        "dsb",
+        "count",
+        "how many",
+        "total",
+        "bugs",
+        "defects",
+        "issues",
+        "jira",
+        "open"
+      ],
+      "project_key": "dsb",
+      "sql": "WITH bug_summary AS (\n    SELECT\n        SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key,\n        LOWER(priority) as priority,\n        COUNT(*) as total_bugs,\n        COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs\n    FROM public.functional_quality_metrics\n    WHERE source = 'JIRA'\n        AND LOWER(app_identifier) IN (<<PROJECT_IDS>>)\n        AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage')\n    GROUP BY project_key, LOWER(priority)\n)\nSELECT\n    project_key,\n    SUM(total_bugs) as total_bugs,\n    SUM(open_bugs) as open_bugs,\n    SUM(CASE WHEN priority = 'blocker' THEN open_bugs ELSE 0 END) as blocker,\n    SUM(CASE WHEN priority = 'critical' THEN open_bugs ELSE 0 END) as critical,\n    SUM(CASE WHEN priority = 'major' THEN open_bugs ELSE 0 END) as major,\n    SUM(CASE WHEN priority = 'high' THEN open_bugs ELSE 0 END) as high,\n    SUM(CASE WHEN priority = 'medium' THEN open_bugs ELSE 0 END) as medium,\n    SUM(CASE WHEN priority = 'minor' THEN open_bugs ELSE 0 END) as minor\nFROM bug_summary\nGROUP BY project_key;"
+    },
+    "Q12": {
+      "category": "BASIC_COUNT",
+      "mode": "jira",
+      "description": "How many bugs does GG have; Total bug count for GG; Count all bugs in GG; GG bug statistics; Show GG bug count; GG total defects; What is GG bug count; GG open bugs; How many open defects GG; GG quality statistics; GG critical and major count; GG functional quality; Show GG bug breakdown by priority; GG Jira open bugs",
+      "keywords": [
+        "gg",
+        "count",
+        "how many",
+        "total",
+        "bugs",
+        "defects",
+        "issues",
+        "jira",
+        "open"
+      ],
+      "project_key": "gg",
+      "sql": "WITH bug_summary AS (\n    SELECT\n        SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key,\n        LOWER(priority) as priority,\n        COUNT(*) as total_bugs,\n        COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs\n    FROM public.functional_quality_metrics\n    WHERE source = 'JIRA'\n        AND LOWER(app_identifier) IN (<<PROJECT_IDS>>)\n        AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage')\n    GROUP BY project_key, LOWER(priority)\n)\nSELECT\n    project_key,\n    SUM(total_bugs) as total_bugs,\n    SUM(open_bugs) as open_bugs,\n    SUM(CASE WHEN priority = 'blocker' THEN open_bugs ELSE 0 END) as blocker,\n    SUM(CASE WHEN priority = 'critical' THEN open_bugs ELSE 0 END) as critical,\n    SUM(CASE WHEN priority = 'major' THEN open_bugs ELSE 0 END) as major,\n    SUM(CASE WHEN priority = 'high' THEN open_bugs ELSE 0 END) as high,\n    SUM(CASE WHEN priority = 'medium' THEN open_bugs ELSE 0 END) as medium,\n    SUM(CASE WHEN priority = 'minor' THEN open_bugs ELSE 0 END) as minor\nFROM bug_summary\nGROUP BY project_key;"
+    },
+    "Q13": {
+      "category": "PRIORITY_ANALYSIS",
+      "mode": "jira",
+      "description": "What are the critical bugs in CDI; Show critical defects for CDI; CDI blocker bugs; CDI high priority issues; CDI critical and blocker defects; List urgent bugs for CDI; CDI severe defects; Show CDI critical priority bugs; What critical issues does CDI have; CDI blocker and critical bugs; Customer MDM critical bugs; CMDM blocker defects; Customer MDM urgent issues; CDI high severity bugs; Show CDI critical bug list; CDI blocker priority defects; Customer MDM critical priority issues",
+      "keywords": [
+        "cdi",
+        "cmdm",
+        "customer mdm",
+        "critical",
+        "blocker",
+        "severe",
+        "urgent",
+        "high priority",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "cdi",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q14": {
+      "category": "PRIORITY_ANALYSIS",
+      "mode": "jira",
+      "description": "What are the critical bugs in SFDC; Show critical defects for SFDC; SFDC blocker bugs; SFDC high priority issues; SFDC critical and blocker defects; List urgent bugs for SFDC; SFDC severe defects; Show SFDC critical priority bugs; What critical issues does SFDC have; SFDC blocker and critical bugs; Salesforce critical bugs; SFDC CRM blocker defects; Salesforce CRM urgent issues; SFDC high severity bugs; Show SFDC critical bug list",
+      "keywords": [
+        "sfdc",
+        "salesforce",
+        "crm",
+        "critical",
+        "blocker",
+        "severe",
+        "urgent",
+        "high priority",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sfdc",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q15": {
+      "category": "PRIORITY_ANALYSIS",
+      "mode": "jira",
+      "description": "What are the critical bugs in BF; Show critical defects for BF; BF blocker bugs; BF high priority issues; BF critical and blocker defects; List urgent bugs for BF; BF severe defects; Show BF critical priority bugs; What critical issues does BF have; BF blocker and critical bugs; Bookfairs critical bugs; BF blocker defects; Bookfairs urgent issues; BF high severity bugs",
+      "keywords": [
+        "bookfairs",
+        "bf",
+        "bookfair",
+        "critical",
+        "blocker",
+        "severe",
+        "urgent",
+        "high priority",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "bf",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q16": {
+      "category": "PRIORITY_ANALYSIS",
+      "mode": "jira",
+      "description": "What are the critical bugs in DWUS; Show critical defects for DWUS; DWUS blocker bugs; DWUS high priority issues; DWUS critical and blocker defects; List urgent bugs for DWUS; DWUS severe defects; Show DWUS critical priority bugs; What critical issues does DWUS have; DWUS blocker and critical bugs; Data Warehouse critical bugs; DWUS blocker defects; DW urgent issues; DWUS high severity bugs",
+      "keywords": [
+        "dwus",
+        "data warehouse",
+        "dw",
+        "critical",
+        "blocker",
+        "severe",
+        "urgent",
+        "high priority",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "dwus",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q17": {
+      "category": "PRIORITY_ANALYSIS",
+      "mode": "jira",
+      "description": "What are the critical bugs in RCOCA; Show critical defects for RCOCA; RCOCA blocker bugs; RCOCA high priority issues; RCOCA critical and blocker defects; List urgent bugs for RCOCA; RCOCA severe defects; Show RCOCA critical priority bugs; What critical issues does RCOCA have; RCOCA blocker and critical bugs; Reading Clubs critical bugs; RCOCA blocker defects; RC urgent issues; RCOCA high severity bugs",
+      "keywords": [
+        "rcoca",
+        "reading clubs",
+        "rc",
+        "critical",
+        "blocker",
+        "severe",
+        "urgent",
+        "high priority",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "rcoca",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q18": {
+      "category": "PRIORITY_ANALYSIS",
+      "mode": "jira",
+      "description": "What are the critical bugs in AE; Show critical defects for AE; AE blocker bugs; AE high priority issues; AE critical and blocker defects; List urgent bugs for AE; AE severe defects; Show AE critical priority bugs; What critical issues does AE have; AE blocker and critical bugs; AEM critical bugs; Adobe blocker defects; AEM urgent issues; AE high severity bugs",
+      "keywords": [
+        "ae",
+        "aem",
+        "adobe",
+        "critical",
+        "blocker",
+        "severe",
+        "urgent",
+        "high priority",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "ae",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q19": {
+      "category": "PRIORITY_ANALYSIS",
+      "mode": "jira",
+      "description": "What are the critical bugs in TRID; Show critical defects for TRID; TRID blocker bugs; TRID high priority issues; TRID critical and blocker defects; List urgent bugs for TRID; TRID severe defects; Show TRID critical priority bugs; What critical issues does TRID have; TRID blocker and critical bugs; TRID blocker defects; TRID urgent issues; TRID high severity bugs",
+      "keywords": [
+        "trid",
+        "critical",
+        "blocker",
+        "severe",
+        "urgent",
+        "high priority",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "trid",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q20": {
+      "category": "PRIORITY_ANALYSIS",
+      "mode": "jira",
+      "description": "What are the critical bugs in SFCC; Show critical defects for SFCC; SFCC blocker bugs; SFCC high priority issues; SFCC critical and blocker defects; List urgent bugs for SFCC; SFCC severe defects; Show SFCC critical priority bugs; What critical issues does SFCC have; SFCC blocker and critical bugs; Salesforce Commerce critical bugs; SFCC ecommerce blocker defects; SFCC Commerce urgent issues; SFCC high severity bugs",
+      "keywords": [
+        "sfcc",
+        "salesforce commerce",
+        "commerce",
+        "ecommerce",
+        "critical",
+        "blocker",
+        "severe",
+        "urgent",
+        "high priority",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sfcc",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q21": {
+      "category": "PRIORITY_ANALYSIS",
+      "mode": "jira",
+      "description": "What are the critical bugs in SB; Show critical defects for SB; SB blocker bugs; SB high priority issues; SB critical and blocker defects; List urgent bugs for SB; SB severe defects; Show SB critical priority bugs; What critical issues does SB have; SB blocker and critical bugs; SB blocker defects; SB urgent issues; SB high severity bugs",
+      "keywords": [
+        "sb",
+        "critical",
+        "blocker",
+        "severe",
+        "urgent",
+        "high priority",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sb",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q22": {
+      "category": "PRIORITY_ANALYSIS",
+      "mode": "jira",
+      "description": "What are the critical bugs in FOIS; Show critical defects for FOIS; FOIS blocker bugs; FOIS high priority issues; FOIS critical and blocker defects; List urgent bugs for FOIS; FOIS severe defects; Show FOIS critical priority bugs; What critical issues does FOIS have; FOIS blocker and critical bugs; FOIS blocker defects; FOIS urgent issues; FOIS high severity bugs",
+      "keywords": [
+        "fois",
+        "critical",
+        "blocker",
+        "severe",
+        "urgent",
+        "high priority",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "fois",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q23": {
+      "category": "PRIORITY_ANALYSIS",
+      "mode": "jira",
+      "description": "What are the critical bugs in DSB; Show critical defects for DSB; DSB blocker bugs; DSB high priority issues; DSB critical and blocker defects; List urgent bugs for DSB; DSB severe defects; Show DSB critical priority bugs; What critical issues does DSB have; DSB blocker and critical bugs; DSB blocker defects; DSB urgent issues; DSB high severity bugs",
+      "keywords": [
+        "dsb",
+        "critical",
+        "blocker",
+        "severe",
+        "urgent",
+        "high priority",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "dsb",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q24": {
+      "category": "PRIORITY_ANALYSIS",
+      "mode": "jira",
+      "description": "What are the critical bugs in GG; Show critical defects for GG; GG blocker bugs; GG high priority issues; GG critical and blocker defects; List urgent bugs for GG; GG severe defects; Show GG critical priority bugs; What critical issues does GG have; GG blocker and critical bugs; GG blocker defects; GG urgent issues; GG high severity bugs",
+      "keywords": [
+        "gg",
+        "critical",
+        "blocker",
+        "severe",
+        "urgent",
+        "high priority",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "gg",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q25": {
+      "category": "CREATED_LAST_7_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 7 days for CDI; Show CDI recent bugs; CDI new defects this week; What bugs were created this week for CDI; CDI latest bugs; Recent CDI defects; Show CDI bugs from last week; CDI newly reported bugs; What new issues does CDI have; CDI recent bug activity; Customer MDM bugs this week; CMDM new defects; Customer MDM recent issues; CDI bug trends last 7 days; CDI weekly bug report",
+      "keywords": [
+        "cdi",
+        "cmdm",
+        "customer mdm",
+        "last 7 days",
+        "this week",
+        "recent",
+        "new",
+        "created",
+        "latest",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "cdi",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '7 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q26": {
+      "category": "CREATED_LAST_7_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 7 days for SFDC; Show SFDC recent bugs; SFDC new defects this week; What bugs were created this week for SFDC; SFDC latest bugs; Recent SFDC defects; Show SFDC bugs from last week; SFDC newly reported bugs; What new issues does SFDC have; SFDC recent bug activity; Salesforce bugs this week; SFDC CRM new defects; Salesforce recent issues; SFDC bug trends last 7 days",
+      "keywords": [
+        "sfdc",
+        "salesforce",
+        "crm",
+        "last 7 days",
+        "this week",
+        "recent",
+        "new",
+        "created",
+        "latest",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sfdc",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '7 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q27": {
+      "category": "CREATED_LAST_7_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 7 days for BF; Show BF recent bugs; BF new defects this week; What bugs were created this week for BF; BF latest bugs; Recent BF defects; Show BF bugs from last week; BF newly reported bugs; What new issues does BF have; BF recent bug activity; Bookfairs bugs this week; BF new defects; Bookfairs recent issues; BF bug trends last 7 days",
+      "keywords": [
+        "bookfairs",
+        "bf",
+        "bookfair",
+        "last 7 days",
+        "this week",
+        "recent",
+        "new",
+        "created",
+        "latest",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "bf",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '7 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q28": {
+      "category": "CREATED_LAST_7_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 7 days for DWUS; Show DWUS recent bugs; DWUS new defects this week; What bugs were created this week for DWUS; DWUS latest bugs; Recent DWUS defects; Show DWUS bugs from last week; DWUS newly reported bugs; What new issues does DWUS have; DWUS recent bug activity; Data Warehouse bugs this week; DW new defects; DWUS bug trends last 7 days",
+      "keywords": [
+        "dwus",
+        "data warehouse",
+        "dw",
+        "last 7 days",
+        "this week",
+        "recent",
+        "new",
+        "created",
+        "latest",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "dwus",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '7 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q29": {
+      "category": "CREATED_LAST_7_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 7 days for RCOCA; Show RCOCA recent bugs; RCOCA new defects this week; What bugs were created this week for RCOCA; RCOCA latest bugs; Recent RCOCA defects; Show RCOCA bugs from last week; RCOCA newly reported bugs; What new issues does RCOCA have; RCOCA recent bug activity; Reading Clubs bugs this week; RC new defects; RCOCA bug trends last 7 days",
+      "keywords": [
+        "rcoca",
+        "reading clubs",
+        "rc",
+        "last 7 days",
+        "this week",
+        "recent",
+        "new",
+        "created",
+        "latest",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "rcoca",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '7 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q30": {
+      "category": "CREATED_LAST_7_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 7 days for AE; Show AE recent bugs; AE new defects this week; What bugs were created this week for AE; AE latest bugs; Recent AE defects; Show AE bugs from last week; AE newly reported bugs; What new issues does AE have; AE recent bug activity; AEM bugs this week; Adobe new defects; AE bug trends last 7 days",
+      "keywords": [
+        "ae",
+        "aem",
+        "adobe",
+        "last 7 days",
+        "this week",
+        "recent",
+        "new",
+        "created",
+        "latest",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "ae",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '7 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q31": {
+      "category": "CREATED_LAST_7_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 7 days for TRID; Show TRID recent bugs; TRID new defects this week; What bugs were created this week for TRID; TRID latest bugs; Recent TRID defects; Show TRID bugs from last week; TRID newly reported bugs; What new issues does TRID have; TRID recent bug activity; TRID bugs this week; TRID new defects; TRID bug trends last 7 days",
+      "keywords": [
+        "trid",
+        "last 7 days",
+        "this week",
+        "recent",
+        "new",
+        "created",
+        "latest",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "trid",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '7 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q32": {
+      "category": "CREATED_LAST_7_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 7 days for SFCC; Show SFCC recent bugs; SFCC new defects this week; What bugs were created this week for SFCC; SFCC latest bugs; Recent SFCC defects; Show SFCC bugs from last week; SFCC newly reported bugs; What new issues does SFCC have; SFCC recent bug activity; Salesforce Commerce bugs this week; SFCC new defects; SFCC bug trends last 7 days",
+      "keywords": [
+        "sfcc",
+        "salesforce commerce",
+        "commerce",
+        "ecommerce",
+        "last 7 days",
+        "this week",
+        "recent",
+        "new",
+        "created",
+        "latest",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sfcc",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '7 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q33": {
+      "category": "CREATED_LAST_7_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 7 days for SB; Show SB recent bugs; SB new defects this week; What bugs were created this week for SB; SB latest bugs; Recent SB defects; Show SB bugs from last week; SB newly reported bugs; What new issues does SB have; SB recent bug activity; SB bugs this week; SB new defects; SB bug trends last 7 days",
+      "keywords": [
+        "sb",
+        "last 7 days",
+        "this week",
+        "recent",
+        "new",
+        "created",
+        "latest",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sb",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '7 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q34": {
+      "category": "CREATED_LAST_7_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 7 days for FOIS; Show FOIS recent bugs; FOIS new defects this week; What bugs were created this week for FOIS; FOIS latest bugs; Recent FOIS defects; Show FOIS bugs from last week; FOIS newly reported bugs; What new issues does FOIS have; FOIS recent bug activity; FOIS bugs this week; FOIS new defects; FOIS bug trends last 7 days",
+      "keywords": [
+        "fois",
+        "last 7 days",
+        "this week",
+        "recent",
+        "new",
+        "created",
+        "latest",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "fois",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '7 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q35": {
+      "category": "CREATED_LAST_7_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 7 days for DSB; Show DSB recent bugs; DSB new defects this week; What bugs were created this week for DSB; DSB latest bugs; Recent DSB defects; Show DSB bugs from last week; DSB newly reported bugs; What new issues does DSB have; DSB recent bug activity; DSB bugs this week; DSB new defects; DSB bug trends last 7 days",
+      "keywords": [
+        "dsb",
+        "last 7 days",
+        "this week",
+        "recent",
+        "new",
+        "created",
+        "latest",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "dsb",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '7 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q36": {
+      "category": "CREATED_LAST_7_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 7 days for GG; Show GG recent bugs; GG new defects this week; What bugs were created this week for GG; GG latest bugs; Recent GG defects; Show GG bugs from last week; GG newly reported bugs; What new issues does GG have; GG recent bug activity; GG bugs this week; GG new defects; GG bug trends last 7 days",
+      "keywords": [
+        "gg",
+        "last 7 days",
+        "this week",
+        "recent",
+        "new",
+        "created",
+        "latest",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "gg",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '7 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q37": {
+      "category": "CREATED_LAST_15_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 15 days for CDI; Show CDI recent bugs; CDI new defects last 2 weeks; What bugs were created recently for CDI; CDI latest bugs; Recent CDI defects last 15 days; CDI newly reported bugs; What new issues does CDI have; CDI recent bug activity; Customer MDM bugs last 15 days; CMDM new defects; Customer MDM recent issues; CDI bug trends last 2 weeks; CDI biweekly bug report",
+      "keywords": [
+        "cdi",
+        "cmdm",
+        "customer mdm",
+        "last 15 days",
+        "last two weeks",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "cdi",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '15 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q38": {
+      "category": "CREATED_LAST_15_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 15 days for SFDC; Show SFDC recent bugs; SFDC new defects last 2 weeks; What bugs were created recently for SFDC; SFDC latest bugs; Recent SFDC defects last 15 days; SFDC newly reported bugs; Salesforce bugs last 15 days; SFDC CRM new defects; Salesforce recent issues; SFDC bug trends last 2 weeks",
+      "keywords": [
+        "sfdc",
+        "salesforce",
+        "crm",
+        "last 15 days",
+        "last two weeks",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sfdc",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '15 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q39": {
+      "category": "CREATED_LAST_15_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 15 days for BF; Show BF recent bugs; BF new defects last 2 weeks; What bugs were created recently for BF; BF latest bugs; Recent BF defects last 15 days; Bookfairs bugs last 15 days; BF newly reported bugs; BF bug trends last 2 weeks",
+      "keywords": [
+        "bookfairs",
+        "bf",
+        "bookfair",
+        "last 15 days",
+        "last two weeks",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "bf",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '15 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q40": {
+      "category": "CREATED_LAST_15_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 15 days for DWUS; Show DWUS recent bugs; DWUS new defects last 2 weeks; What bugs were created recently for DWUS; DWUS latest bugs; Data Warehouse bugs last 15 days; DW new defects; DWUS bug trends last 2 weeks",
+      "keywords": [
+        "dwus",
+        "data warehouse",
+        "dw",
+        "last 15 days",
+        "last two weeks",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "dwus",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '15 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q41": {
+      "category": "CREATED_LAST_15_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 15 days for RCOCA; Show RCOCA recent bugs; RCOCA new defects last 2 weeks; What bugs were created recently for RCOCA; RCOCA latest bugs; Reading Clubs bugs last 15 days; RC new defects; RCOCA bug trends last 2 weeks",
+      "keywords": [
+        "rcoca",
+        "reading clubs",
+        "rc",
+        "last 15 days",
+        "last two weeks",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "rcoca",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '15 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q42": {
+      "category": "CREATED_LAST_15_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 15 days for AE; Show AE recent bugs; AE new defects last 2 weeks; What bugs were created recently for AE; AE latest bugs; AEM bugs last 15 days; Adobe new defects; AE bug trends last 2 weeks",
+      "keywords": [
+        "ae",
+        "aem",
+        "adobe",
+        "last 15 days",
+        "last two weeks",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "ae",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '15 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q43": {
+      "category": "CREATED_LAST_15_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 15 days for TRID; Show TRID recent bugs; TRID new defects last 2 weeks; What bugs were created recently for TRID; TRID latest bugs; TRID bugs last 15 days; TRID new defects; TRID bug trends last 2 weeks",
+      "keywords": [
+        "trid",
+        "last 15 days",
+        "last two weeks",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "trid",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '15 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q44": {
+      "category": "CREATED_LAST_15_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 15 days for SFCC; Show SFCC recent bugs; SFCC new defects last 2 weeks; What bugs were created recently for SFCC; SFCC latest bugs; Salesforce Commerce bugs last 15 days; SFCC new defects; SFCC bug trends last 2 weeks",
+      "keywords": [
+        "sfcc",
+        "salesforce commerce",
+        "commerce",
+        "ecommerce",
+        "last 15 days",
+        "last two weeks",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sfcc",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '15 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q45": {
+      "category": "CREATED_LAST_15_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 15 days for SB; Show SB recent bugs; SB new defects last 2 weeks; What bugs were created recently for SB; SB latest bugs; SB bugs last 15 days; SB new defects; SB bug trends last 2 weeks",
+      "keywords": [
+        "sb",
+        "last 15 days",
+        "last two weeks",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sb",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '15 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q46": {
+      "category": "CREATED_LAST_15_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 15 days for FOIS; Show FOIS recent bugs; FOIS new defects last 2 weeks; What bugs were created recently for FOIS; FOIS latest bugs; FOIS bugs last 15 days; FOIS new defects; FOIS bug trends last 2 weeks",
+      "keywords": [
+        "fois",
+        "last 15 days",
+        "last two weeks",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "fois",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '15 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q47": {
+      "category": "CREATED_LAST_15_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 15 days for DSB; Show DSB recent bugs; DSB new defects last 2 weeks; What bugs were created recently for DSB; DSB latest bugs; DSB bugs last 15 days; DSB new defects; DSB bug trends last 2 weeks",
+      "keywords": [
+        "dsb",
+        "last 15 days",
+        "last two weeks",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "dsb",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '15 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q48": {
+      "category": "CREATED_LAST_15_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 15 days for GG; Show GG recent bugs; GG new defects last 2 weeks; What bugs were created recently for GG; GG latest bugs; GG bugs last 15 days; GG new defects; GG bug trends last 2 weeks",
+      "keywords": [
+        "gg",
+        "last 15 days",
+        "last two weeks",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "gg",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '15 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q49": {
+      "category": "CREATED_LAST_30_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 30 days for CDI; Show CDI monthly bugs; CDI new defects last month; What bugs were created last month for CDI; CDI latest bugs; Recent CDI defects last 30 days; CDI newly reported bugs; Customer MDM bugs last 30 days; CMDM new defects last month; Customer MDM recent issues; CDI bug trends last month; CDI monthly bug report",
+      "keywords": [
+        "cdi",
+        "cmdm",
+        "customer mdm",
+        "last 30 days",
+        "last month",
+        "monthly",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "cdi",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '30 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q50": {
+      "category": "CREATED_LAST_30_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 30 days for SFDC; Show SFDC monthly bugs; SFDC new defects last month; What bugs were created last month for SFDC; SFDC latest bugs; Salesforce bugs last 30 days; SFDC CRM new defects; Salesforce recent issues last month; SFDC bug trends last month",
+      "keywords": [
+        "sfdc",
+        "salesforce",
+        "crm",
+        "last 30 days",
+        "last month",
+        "monthly",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sfdc",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '30 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q51": {
+      "category": "CREATED_LAST_30_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 30 days for BF; Show BF monthly bugs; BF new defects last month; What bugs were created last month for BF; BF latest bugs; Bookfairs bugs last 30 days; BF new defects last month; BF bug trends last month",
+      "keywords": [
+        "bookfairs",
+        "bf",
+        "bookfair",
+        "last 30 days",
+        "last month",
+        "monthly",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "bf",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '30 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q52": {
+      "category": "CREATED_LAST_30_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 30 days for DWUS; Show DWUS monthly bugs; DWUS new defects last month; What bugs were created last month for DWUS; DWUS latest bugs; Data Warehouse bugs last 30 days; DW new defects last month; DWUS bug trends last month",
+      "keywords": [
+        "dwus",
+        "data warehouse",
+        "dw",
+        "last 30 days",
+        "last month",
+        "monthly",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "dwus",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '30 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q53": {
+      "category": "CREATED_LAST_30_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 30 days for RCOCA; Show RCOCA monthly bugs; RCOCA new defects last month; What bugs were created last month for RCOCA; RCOCA latest bugs; Reading Clubs bugs last 30 days; RC new defects last month; RCOCA bug trends last month",
+      "keywords": [
+        "rcoca",
+        "reading clubs",
+        "rc",
+        "last 30 days",
+        "last month",
+        "monthly",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "rcoca",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '30 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q54": {
+      "category": "CREATED_LAST_30_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 30 days for AE; Show AE monthly bugs; AE new defects last month; What bugs were created last month for AE; AE latest bugs; AEM bugs last 30 days; Adobe new defects last month; AE bug trends last month",
+      "keywords": [
+        "ae",
+        "aem",
+        "adobe",
+        "last 30 days",
+        "last month",
+        "monthly",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "ae",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '30 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q55": {
+      "category": "CREATED_LAST_30_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 30 days for TRID; Show TRID monthly bugs; TRID new defects last month; What bugs were created last month for TRID; TRID latest bugs; TRID bugs last 30 days; TRID new defects last month; TRID bug trends last month",
+      "keywords": [
+        "trid",
+        "last 30 days",
+        "last month",
+        "monthly",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "trid",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '30 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q56": {
+      "category": "CREATED_LAST_30_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 30 days for SFCC; Show SFCC monthly bugs; SFCC new defects last month; What bugs were created last month for SFCC; SFCC latest bugs; Salesforce Commerce bugs last 30 days; SFCC new defects last month; SFCC bug trends last month",
+      "keywords": [
+        "sfcc",
+        "salesforce commerce",
+        "commerce",
+        "ecommerce",
+        "last 30 days",
+        "last month",
+        "monthly",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sfcc",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '30 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q57": {
+      "category": "CREATED_LAST_30_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 30 days for SB; Show SB monthly bugs; SB new defects last month; What bugs were created last month for SB; SB latest bugs; SB bugs last 30 days; SB new defects last month; SB bug trends last month",
+      "keywords": [
+        "sb",
+        "last 30 days",
+        "last month",
+        "monthly",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sb",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '30 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q58": {
+      "category": "CREATED_LAST_30_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 30 days for FOIS; Show FOIS monthly bugs; FOIS new defects last month; What bugs were created last month for FOIS; FOIS latest bugs; FOIS bugs last 30 days; FOIS new defects last month; FOIS bug trends last month",
+      "keywords": [
+        "fois",
+        "last 30 days",
+        "last month",
+        "monthly",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "fois",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '30 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q59": {
+      "category": "CREATED_LAST_30_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 30 days for DSB; Show DSB monthly bugs; DSB new defects last month; What bugs were created last month for DSB; DSB latest bugs; DSB bugs last 30 days; DSB new defects last month; DSB bug trends last month",
+      "keywords": [
+        "dsb",
+        "last 30 days",
+        "last month",
+        "monthly",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "dsb",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '30 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q60": {
+      "category": "CREATED_LAST_30_DAYS",
+      "mode": "jira",
+      "description": "Bugs created in last 30 days for GG; Show GG monthly bugs; GG new defects last month; What bugs were created last month for GG; GG latest bugs; GG bugs last 30 days; GG new defects last month; GG bug trends last month",
+      "keywords": [
+        "gg",
+        "last 30 days",
+        "last month",
+        "monthly",
+        "recent",
+        "new",
+        "created",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "gg",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '30 days' AND status <> 'Done' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q61": {
+      "category": "OPEN_OVER_60_DAYS",
+      "mode": "jira",
+      "description": "Show CDI bugs older than 60 days; CDI aging defects; Long-standing bugs in CDI; CDI stale bugs; What old bugs does CDI have; CDI legacy defects; CDI bugs open for more than 60 days; Customer MDM aging bugs; CMDM stale defects; Customer MDM old issues; CDI long-standing defects; CDI bugs older than 2 months",
+      "keywords": [
+        "cdi",
+        "cmdm",
+        "customer mdm",
+        "old",
+        "aging",
+        "stale",
+        "long-standing",
+        "older than 60 days",
+        "more than 60 days",
+        "legacy",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "cdi",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as bug_age, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at < NOW() - INTERVAL '60 days' AND status <> 'Done' ORDER BY source_created_at ASC LIMIT 200;"
+    },
+    "Q62": {
+      "category": "OPEN_OVER_60_DAYS",
+      "mode": "jira",
+      "description": "Show SFDC bugs older than 60 days; SFDC aging defects; Long-standing bugs in SFDC; SFDC stale bugs; What old bugs does SFDC have; SFDC legacy defects; Salesforce bugs open for more than 60 days; SFDC CRM aging bugs; Salesforce old issues",
+      "keywords": [
+        "sfdc",
+        "salesforce",
+        "crm",
+        "old",
+        "aging",
+        "stale",
+        "long-standing",
+        "older than 60 days",
+        "more than 60 days",
+        "legacy",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sfdc",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as bug_age, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at < NOW() - INTERVAL '60 days' AND status <> 'Done' ORDER BY source_created_at ASC LIMIT 200;"
+    },
+    "Q63": {
+      "category": "OPEN_OVER_60_DAYS",
+      "mode": "jira",
+      "description": "Show BF bugs older than 60 days; BF aging defects; Long-standing bugs in BF; BF stale bugs; What old bugs does BF have; Bookfairs legacy defects; BF bugs open for more than 60 days; Bookfairs aging bugs",
+      "keywords": [
+        "bookfairs",
+        "bf",
+        "bookfair",
+        "old",
+        "aging",
+        "stale",
+        "long-standing",
+        "older than 60 days",
+        "more than 60 days",
+        "legacy",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "bf",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as bug_age, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at < NOW() - INTERVAL '60 days' AND status <> 'Done' ORDER BY source_created_at ASC LIMIT 200;"
+    },
+    "Q64": {
+      "category": "OPEN_OVER_60_DAYS",
+      "mode": "jira",
+      "description": "Show DWUS bugs older than 60 days; DWUS aging defects; Long-standing bugs in DWUS; DWUS stale bugs; What old bugs does DWUS have; Data Warehouse legacy defects; DWUS bugs open for more than 60 days; DW aging bugs",
+      "keywords": [
+        "dwus",
+        "data warehouse",
+        "dw",
+        "old",
+        "aging",
+        "stale",
+        "long-standing",
+        "older than 60 days",
+        "more than 60 days",
+        "legacy",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "dwus",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as bug_age, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at < NOW() - INTERVAL '60 days' AND status <> 'Done' ORDER BY source_created_at ASC LIMIT 200;"
+    },
+    "Q65": {
+      "category": "OPEN_OVER_60_DAYS",
+      "mode": "jira",
+      "description": "Show RCOCA bugs older than 60 days; RCOCA aging defects; Long-standing bugs in RCOCA; RCOCA stale bugs; What old bugs does RCOCA have; Reading Clubs legacy defects; RCOCA bugs open for more than 60 days; RC aging bugs",
+      "keywords": [
+        "rcoca",
+        "reading clubs",
+        "rc",
+        "old",
+        "aging",
+        "stale",
+        "long-standing",
+        "older than 60 days",
+        "more than 60 days",
+        "legacy",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "rcoca",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as bug_age, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at < NOW() - INTERVAL '60 days' AND status <> 'Done' ORDER BY source_created_at ASC LIMIT 200;"
+    },
+    "Q66": {
+      "category": "OPEN_OVER_60_DAYS",
+      "mode": "jira",
+      "description": "Show AE bugs older than 60 days; AE aging defects; Long-standing bugs in AE; AE stale bugs; What old bugs does AE have; AEM legacy defects; AE bugs open for more than 60 days; Adobe aging bugs",
+      "keywords": [
+        "ae",
+        "aem",
+        "adobe",
+        "old",
+        "aging",
+        "stale",
+        "long-standing",
+        "older than 60 days",
+        "more than 60 days",
+        "legacy",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "ae",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as bug_age, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at < NOW() - INTERVAL '60 days' AND status <> 'Done' ORDER BY source_created_at ASC LIMIT 200;"
+    },
+    "Q67": {
+      "category": "OPEN_OVER_60_DAYS",
+      "mode": "jira",
+      "description": "Show TRID bugs older than 60 days; TRID aging defects; Long-standing bugs in TRID; TRID stale bugs; What old bugs does TRID have; TRID legacy defects; TRID bugs open for more than 60 days; TRID aging bugs",
+      "keywords": [
+        "trid",
+        "old",
+        "aging",
+        "stale",
+        "long-standing",
+        "older than 60 days",
+        "more than 60 days",
+        "legacy",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "trid",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as bug_age, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at < NOW() - INTERVAL '60 days' AND status <> 'Done' ORDER BY source_created_at ASC LIMIT 200;"
+    },
+    "Q68": {
+      "category": "OPEN_OVER_60_DAYS",
+      "mode": "jira",
+      "description": "Show SFCC bugs older than 60 days; SFCC aging defects; Long-standing bugs in SFCC; SFCC stale bugs; What old bugs does SFCC have; Salesforce Commerce legacy defects; SFCC bugs open for more than 60 days; SFCC aging bugs",
+      "keywords": [
+        "sfcc",
+        "salesforce commerce",
+        "commerce",
+        "ecommerce",
+        "old",
+        "aging",
+        "stale",
+        "long-standing",
+        "older than 60 days",
+        "more than 60 days",
+        "legacy",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sfcc",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as bug_age, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at < NOW() - INTERVAL '60 days' AND status <> 'Done' ORDER BY source_created_at ASC LIMIT 200;"
+    },
+    "Q69": {
+      "category": "OPEN_OVER_60_DAYS",
+      "mode": "jira",
+      "description": "Show SB bugs older than 60 days; SB aging defects; Long-standing bugs in SB; SB stale bugs; What old bugs does SB have; SB legacy defects; SB bugs open for more than 60 days; SB aging bugs",
+      "keywords": [
+        "sb",
+        "old",
+        "aging",
+        "stale",
+        "long-standing",
+        "older than 60 days",
+        "more than 60 days",
+        "legacy",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sb",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as bug_age, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at < NOW() - INTERVAL '60 days' AND status <> 'Done' ORDER BY source_created_at ASC LIMIT 200;"
+    },
+    "Q70": {
+      "category": "OPEN_OVER_60_DAYS",
+      "mode": "jira",
+      "description": "Show FOIS bugs older than 60 days; FOIS aging defects; Long-standing bugs in FOIS; FOIS stale bugs; What old bugs does FOIS have; FOIS legacy defects; FOIS bugs open for more than 60 days; FOIS aging bugs",
+      "keywords": [
+        "fois",
+        "old",
+        "aging",
+        "stale",
+        "long-standing",
+        "older than 60 days",
+        "more than 60 days",
+        "legacy",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "fois",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as bug_age, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at < NOW() - INTERVAL '60 days' AND status <> 'Done' ORDER BY source_created_at ASC LIMIT 200;"
+    },
+    "Q71": {
+      "category": "OPEN_OVER_60_DAYS",
+      "mode": "jira",
+      "description": "Show DSB bugs older than 60 days; DSB aging defects; Long-standing bugs in DSB; DSB stale bugs; What old bugs does DSB have; DSB legacy defects; DSB bugs open for more than 60 days; DSB aging bugs",
+      "keywords": [
+        "dsb",
+        "old",
+        "aging",
+        "stale",
+        "long-standing",
+        "older than 60 days",
+        "more than 60 days",
+        "legacy",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "dsb",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as bug_age, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at < NOW() - INTERVAL '60 days' AND status <> 'Done' ORDER BY source_created_at ASC LIMIT 200;"
+    },
+    "Q72": {
+      "category": "OPEN_OVER_60_DAYS",
+      "mode": "jira",
+      "description": "Show GG bugs older than 60 days; GG aging defects; Long-standing bugs in GG; GG stale bugs; What old bugs does GG have; GG legacy defects; GG bugs open for more than 60 days; GG aging bugs",
+      "keywords": [
+        "gg",
+        "old",
+        "aging",
+        "stale",
+        "long-standing",
+        "older than 60 days",
+        "more than 60 days",
+        "legacy",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "gg",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as bug_age, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at < NOW() - INTERVAL '60 days' AND status <> 'Done' ORDER BY source_created_at ASC LIMIT 200;"
+    },
+    "Q73": {
+      "category": "CRITICAL_BLOCKER_ONLY",
+      "mode": "jira",
+      "description": "Show only critical and blocker bugs for CDI; CDI critical defects only; CDI blocker bugs exclusively; What are the most severe bugs in CDI; CDI critical priority only; CDI blocker priority only; Customer MDM critical bugs only; CMDM blocker defects only; CDI most urgent bugs",
+      "keywords": [
+        "cdi",
+        "cmdm",
+        "customer mdm",
+        "critical only",
+        "blocker only",
+        "critical and blocker",
+        "most severe",
+        "high severity",
+        "most urgent",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "cdi",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q74": {
+      "category": "CRITICAL_BLOCKER_ONLY",
+      "mode": "jira",
+      "description": "Show only critical and blocker bugs for SFDC; SFDC critical defects only; SFDC blocker bugs exclusively; What are the most severe bugs in SFDC; SFDC critical priority only; Salesforce critical bugs only; SFDC CRM blocker defects only",
+      "keywords": [
+        "sfdc",
+        "salesforce",
+        "crm",
+        "critical only",
+        "blocker only",
+        "critical and blocker",
+        "most severe",
+        "high severity",
+        "most urgent",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sfdc",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q75": {
+      "category": "CRITICAL_BLOCKER_ONLY",
+      "mode": "jira",
+      "description": "Show only critical and blocker bugs for BF; BF critical defects only; BF blocker bugs exclusively; What are the most severe bugs in BF; Bookfairs critical bugs only; BF blocker defects only",
+      "keywords": [
+        "bookfairs",
+        "bf",
+        "bookfair",
+        "critical only",
+        "blocker only",
+        "critical and blocker",
+        "most severe",
+        "high severity",
+        "most urgent",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "bf",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q76": {
+      "category": "CRITICAL_BLOCKER_ONLY",
+      "mode": "jira",
+      "description": "Show only critical and blocker bugs for DWUS; DWUS critical defects only; DWUS blocker bugs exclusively; What are the most severe bugs in DWUS; Data Warehouse critical bugs only; DW blocker defects only",
+      "keywords": [
+        "dwus",
+        "data warehouse",
+        "dw",
+        "critical only",
+        "blocker only",
+        "critical and blocker",
+        "most severe",
+        "high severity",
+        "most urgent",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "dwus",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q77": {
+      "category": "CRITICAL_BLOCKER_ONLY",
+      "mode": "jira",
+      "description": "Show only critical and blocker bugs for RCOCA; RCOCA critical defects only; RCOCA blocker bugs exclusively; What are the most severe bugs in RCOCA; Reading Clubs critical bugs only; RC blocker defects only",
+      "keywords": [
+        "rcoca",
+        "reading clubs",
+        "rc",
+        "critical only",
+        "blocker only",
+        "critical and blocker",
+        "most severe",
+        "high severity",
+        "most urgent",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "rcoca",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q78": {
+      "category": "CRITICAL_BLOCKER_ONLY",
+      "mode": "jira",
+      "description": "Show only critical and blocker bugs for AE; AE critical defects only; AE blocker bugs exclusively; What are the most severe bugs in AE; AEM critical bugs only; Adobe blocker defects only",
+      "keywords": [
+        "ae",
+        "aem",
+        "adobe",
+        "critical only",
+        "blocker only",
+        "critical and blocker",
+        "most severe",
+        "high severity",
+        "most urgent",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "ae",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q79": {
+      "category": "CRITICAL_BLOCKER_ONLY",
+      "mode": "jira",
+      "description": "Show only critical and blocker bugs for TRID; TRID critical defects only; TRID blocker bugs exclusively; What are the most severe bugs in TRID; TRID critical priority only; TRID blocker defects only",
+      "keywords": [
+        "trid",
+        "critical only",
+        "blocker only",
+        "critical and blocker",
+        "most severe",
+        "high severity",
+        "most urgent",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "trid",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q80": {
+      "category": "CRITICAL_BLOCKER_ONLY",
+      "mode": "jira",
+      "description": "Show only critical and blocker bugs for SFCC; SFCC critical defects only; SFCC blocker bugs exclusively; What are the most severe bugs in SFCC; Salesforce Commerce critical bugs only; SFCC blocker defects only",
+      "keywords": [
+        "sfcc",
+        "salesforce commerce",
+        "commerce",
+        "ecommerce",
+        "critical only",
+        "blocker only",
+        "critical and blocker",
+        "most severe",
+        "high severity",
+        "most urgent",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sfcc",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q81": {
+      "category": "CRITICAL_BLOCKER_ONLY",
+      "mode": "jira",
+      "description": "Show only critical and blocker bugs for SB; SB critical defects only; SB blocker bugs exclusively; What are the most severe bugs in SB; SB critical priority only; SB blocker defects only",
+      "keywords": [
+        "sb",
+        "critical only",
+        "blocker only",
+        "critical and blocker",
+        "most severe",
+        "high severity",
+        "most urgent",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sb",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q82": {
+      "category": "CRITICAL_BLOCKER_ONLY",
+      "mode": "jira",
+      "description": "Show only critical and blocker bugs for FOIS; FOIS critical defects only; FOIS blocker bugs exclusively; What are the most severe bugs in FOIS; FOIS critical priority only; FOIS blocker defects only",
+      "keywords": [
+        "fois",
+        "critical only",
+        "blocker only",
+        "critical and blocker",
+        "most severe",
+        "high severity",
+        "most urgent",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "fois",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q83": {
+      "category": "CRITICAL_BLOCKER_ONLY",
+      "mode": "jira",
+      "description": "Show only critical and blocker bugs for DSB; DSB critical defects only; DSB blocker bugs exclusively; What are the most severe bugs in DSB; DSB critical priority only; DSB blocker defects only",
+      "keywords": [
+        "dsb",
+        "critical only",
+        "blocker only",
+        "critical and blocker",
+        "most severe",
+        "high severity",
+        "most urgent",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "dsb",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q84": {
+      "category": "CRITICAL_BLOCKER_ONLY",
+      "mode": "jira",
+      "description": "Show only critical and blocker bugs for GG; GG critical defects only; GG blocker bugs exclusively; What are the most severe bugs in GG; GG critical priority only; GG blocker defects only",
+      "keywords": [
+        "gg",
+        "critical only",
+        "blocker only",
+        "critical and blocker",
+        "most severe",
+        "high severity",
+        "most urgent",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "gg",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_severity, source_created_at, AGE(NOW(), source_created_at) as bug_age FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q85": {
+      "category": "ENVIRONMENT_ANALYSIS",
+      "mode": "jira",
+      "description": "Show CDI bugs in QA environment; CDI QA defects; What bugs does CDI have in QA; CDI quality assurance bugs; CDI test environment defects; Customer MDM QA bugs; CMDM QA defects; CDI bugs detected in QA",
+      "keywords": [
+        "cdi",
+        "cmdm",
+        "customer mdm",
+        "qa",
+        "quality assurance",
+        "test environment",
+        "testing",
+        "environment",
+        "detected in qa",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "cdi",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_detected_environment, source_created_at FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days' AND LOWER(bug_detected_environment) = 'qa' AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 WHEN 'major' THEN 3 WHEN 'high' THEN 4 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q86": {
+      "category": "ENVIRONMENT_ANALYSIS",
+      "mode": "jira",
+      "description": "Show SFDC bugs in QA environment; SFDC QA defects; What bugs does SFDC have in QA; SFDC quality assurance bugs; Salesforce QA bugs; SFDC CRM QA defects; SFDC bugs detected in QA",
+      "keywords": [
+        "sfdc",
+        "salesforce",
+        "crm",
+        "qa",
+        "quality assurance",
+        "test environment",
+        "testing",
+        "environment",
+        "detected in qa",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sfdc",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_detected_environment, source_created_at FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days' AND LOWER(bug_detected_environment) = 'qa' AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 WHEN 'major' THEN 3 WHEN 'high' THEN 4 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q87": {
+      "category": "ENVIRONMENT_ANALYSIS",
+      "mode": "jira",
+      "description": "Show BF bugs in QA environment; BF QA defects; What bugs does BF have in QA; BF quality assurance bugs; Bookfairs QA bugs; BF bugs detected in QA",
+      "keywords": [
+        "bookfairs",
+        "bf",
+        "bookfair",
+        "qa",
+        "quality assurance",
+        "test environment",
+        "testing",
+        "environment",
+        "detected in qa",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "bf",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_detected_environment, source_created_at FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days' AND LOWER(bug_detected_environment) = 'qa' AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 WHEN 'major' THEN 3 WHEN 'high' THEN 4 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q88": {
+      "category": "ENVIRONMENT_ANALYSIS",
+      "mode": "jira",
+      "description": "Show DWUS bugs in QA environment; DWUS QA defects; What bugs does DWUS have in QA; DWUS quality assurance bugs; Data Warehouse QA bugs; DW bugs detected in QA",
+      "keywords": [
+        "dwus",
+        "data warehouse",
+        "dw",
+        "qa",
+        "quality assurance",
+        "test environment",
+        "testing",
+        "environment",
+        "detected in qa",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "dwus",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_detected_environment, source_created_at FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days' AND LOWER(bug_detected_environment) = 'qa' AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 WHEN 'major' THEN 3 WHEN 'high' THEN 4 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q89": {
+      "category": "ENVIRONMENT_ANALYSIS",
+      "mode": "jira",
+      "description": "Show RCOCA bugs in QA environment; RCOCA QA defects; What bugs does RCOCA have in QA; RCOCA quality assurance bugs; Reading Clubs QA bugs; RC bugs detected in QA",
+      "keywords": [
+        "rcoca",
+        "reading clubs",
+        "rc",
+        "qa",
+        "quality assurance",
+        "test environment",
+        "testing",
+        "environment",
+        "detected in qa",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "rcoca",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_detected_environment, source_created_at FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days' AND LOWER(bug_detected_environment) = 'qa' AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 WHEN 'major' THEN 3 WHEN 'high' THEN 4 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q90": {
+      "category": "ENVIRONMENT_ANALYSIS",
+      "mode": "jira",
+      "description": "Show AE bugs in QA environment; AE QA defects; What bugs does AE have in QA; AE quality assurance bugs; AEM QA bugs; Adobe bugs detected in QA",
+      "keywords": [
+        "ae",
+        "aem",
+        "adobe",
+        "qa",
+        "quality assurance",
+        "test environment",
+        "testing",
+        "environment",
+        "detected in qa",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "ae",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_detected_environment, source_created_at FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days' AND LOWER(bug_detected_environment) = 'qa' AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 WHEN 'major' THEN 3 WHEN 'high' THEN 4 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q91": {
+      "category": "ENVIRONMENT_ANALYSIS",
+      "mode": "jira",
+      "description": "Show TRID bugs in QA environment; TRID QA defects; What bugs does TRID have in QA; TRID quality assurance bugs; TRID test environment bugs; TRID bugs detected in QA",
+      "keywords": [
+        "trid",
+        "qa",
+        "quality assurance",
+        "test environment",
+        "testing",
+        "environment",
+        "detected in qa",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "trid",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_detected_environment, source_created_at FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days' AND LOWER(bug_detected_environment) = 'qa' AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 WHEN 'major' THEN 3 WHEN 'high' THEN 4 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q92": {
+      "category": "ENVIRONMENT_ANALYSIS",
+      "mode": "jira",
+      "description": "Show SFCC bugs in QA environment; SFCC QA defects; What bugs does SFCC have in QA; SFCC quality assurance bugs; Salesforce Commerce QA bugs; SFCC bugs detected in QA",
+      "keywords": [
+        "sfcc",
+        "salesforce commerce",
+        "commerce",
+        "ecommerce",
+        "qa",
+        "quality assurance",
+        "test environment",
+        "testing",
+        "environment",
+        "detected in qa",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sfcc",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_detected_environment, source_created_at FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days' AND LOWER(bug_detected_environment) = 'qa' AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 WHEN 'major' THEN 3 WHEN 'high' THEN 4 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q93": {
+      "category": "ENVIRONMENT_ANALYSIS",
+      "mode": "jira",
+      "description": "Show SB bugs in QA environment; SB QA defects; What bugs does SB have in QA; SB quality assurance bugs; SB test environment bugs; SB bugs detected in QA",
+      "keywords": [
+        "sb",
+        "qa",
+        "quality assurance",
+        "test environment",
+        "testing",
+        "environment",
+        "detected in qa",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sb",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_detected_environment, source_created_at FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days' AND LOWER(bug_detected_environment) = 'qa' AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 WHEN 'major' THEN 3 WHEN 'high' THEN 4 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q94": {
+      "category": "ENVIRONMENT_ANALYSIS",
+      "mode": "jira",
+      "description": "Show FOIS bugs in QA environment; FOIS QA defects; What bugs does FOIS have in QA; FOIS quality assurance bugs; FOIS test environment bugs; FOIS bugs detected in QA",
+      "keywords": [
+        "fois",
+        "qa",
+        "quality assurance",
+        "test environment",
+        "testing",
+        "environment",
+        "detected in qa",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "fois",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_detected_environment, source_created_at FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days' AND LOWER(bug_detected_environment) = 'qa' AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 WHEN 'major' THEN 3 WHEN 'high' THEN 4 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q95": {
+      "category": "ENVIRONMENT_ANALYSIS",
+      "mode": "jira",
+      "description": "Show DSB bugs in QA environment; DSB QA defects; What bugs does DSB have in QA; DSB quality assurance bugs; DSB test environment bugs; DSB bugs detected in QA",
+      "keywords": [
+        "dsb",
+        "qa",
+        "quality assurance",
+        "test environment",
+        "testing",
+        "environment",
+        "detected in qa",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "dsb",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_detected_environment, source_created_at FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days' AND LOWER(bug_detected_environment) = 'qa' AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 WHEN 'major' THEN 3 WHEN 'high' THEN 4 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q96": {
+      "category": "ENVIRONMENT_ANALYSIS",
+      "mode": "jira",
+      "description": "Show GG bugs in QA environment; GG QA defects; What bugs does GG have in QA; GG quality assurance bugs; GG test environment bugs; GG bugs detected in QA",
+      "keywords": [
+        "gg",
+        "qa",
+        "quality assurance",
+        "test environment",
+        "testing",
+        "environment",
+        "detected in qa",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "gg",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_detected_environment, source_created_at FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days' AND LOWER(bug_detected_environment) = 'qa' AND status <> 'Done' ORDER BY CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 WHEN 'major' THEN 3 WHEN 'high' THEN 4 END, source_created_at DESC LIMIT 50;"
+    },
+    "Q97": {
+      "category": "STATUS_TRACKING",
+      "mode": "jira",
+      "description": "Show CDI bugs with Open status; CDI open defects; What bugs are open for CDI; CDI unassigned bugs; CDI open status bugs; Customer MDM open bugs; CMDM currently open defects; CDI active bugs",
+      "keywords": [
+        "cdi",
+        "cmdm",
+        "customer mdm",
+        "open",
+        "open status",
+        "currently open",
+        "active",
+        "unassigned",
+        "status",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "cdi",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as time_in_status FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND status = 'Open' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q98": {
+      "category": "STATUS_TRACKING",
+      "mode": "jira",
+      "description": "Show SFDC bugs with Open status; SFDC open defects; What bugs are open for SFDC; SFDC unassigned bugs; Salesforce open bugs; SFDC CRM open status bugs; SFDC currently open defects",
+      "keywords": [
+        "sfdc",
+        "salesforce",
+        "crm",
+        "open",
+        "open status",
+        "currently open",
+        "active",
+        "unassigned",
+        "status",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sfdc",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as time_in_status FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND status = 'Open' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q99": {
+      "category": "ENVIRONMENT_ANALYSIS",
+      "mode": "jira",
+      "description": "QA bugs; Quality assurance defects; Test environment bugs; QA environment issues; Bugs detected in QA",
+      "keywords": [
+        "qa",
+        "quality assurance",
+        "test",
+        "testing",
+        "environment",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(bug_detected_environment) = 'qa' AND status <> 'Done' LIMIT 50;"
+    },
+    "Q100": {
+      "category": "ENVIRONMENT_ANALYSIS",
+      "mode": "jira",
+      "description": "Prod bugs; Production defects; Live environment bugs; Production issues; Bugs in production",
+      "keywords": [
+        "prod",
+        "production",
+        "live",
+        "production environment",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, bug_detected_environment FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(bug_detected_environment) = 'prod' AND status <> 'Done' LIMIT 50;"
+    },
+    "Q101": {
+      "category": "ENVIRONMENT_ANALYSIS",
+      "mode": "jira",
+      "description": "Compare QA vs Prod bugs; QA and Prod bug breakdown; Environment comparison; QA versus Production bugs",
+      "keywords": [
+        "qa",
+        "prod",
+        "compare",
+        "versus",
+        "environment",
+        "breakdown"
+      ],
+      "project_key": null,
+      "sql": "SELECT bug_detected_environment, LOWER(priority) as priority, COUNT(*) as count FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND LOWER(bug_detected_environment) IN ('qa', 'prod') AND status <> 'Done' GROUP BY bug_detected_environment, LOWER(priority) ORDER BY bug_detected_environment, CASE LOWER(priority) WHEN 'blocker' THEN 1 WHEN 'critical' THEN 2 WHEN 'major' THEN 3 WHEN 'high' THEN 4 END;"
+    },
+    "Q102": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Top 10 projects with most bugs; Worst projects by bug count; Highest bug counts; Most buggy projects",
+      "keywords": [
+        "top",
+        "most",
+        "worst",
+        "highest",
+        "rank",
+        "projects",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as total_bugs, COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') GROUP BY project_key ORDER BY open_bugs DESC LIMIT 10;"
+    },
+    "Q103": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Top 10 projects by high severity bugs; Worst projects with high priority defects; Projects with most high bugs",
+      "keywords": [
+        "top",
+        "most",
+        "worst",
+        "high",
+        "projects",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as high_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(priority) = 'high' AND status <> 'Done' GROUP BY project_key ORDER BY high_bugs DESC LIMIT 10;"
+    },
+    "Q104": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Top 10 projects by medium severity bugs; Projects with most medium priority bugs",
+      "keywords": [
+        "top",
+        "most",
+        "medium",
+        "projects",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as medium_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(priority) = 'medium' AND status <> 'Done' GROUP BY project_key ORDER BY medium_bugs DESC LIMIT 10;"
+    },
+    "Q105": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Top 3 projects with most bugs; Worst three projects by bug count",
+      "keywords": [
+        "top",
+        "most",
+        "worst",
+        "three",
+        "3",
+        "projects",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') GROUP BY project_key ORDER BY open_bugs DESC LIMIT 3;"
+    },
+    "Q106": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Top 20 projects with most bugs; Worst twenty projects by bug count",
+      "keywords": [
+        "top",
+        "most",
+        "worst",
+        "twenty",
+        "20",
+        "projects",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') GROUP BY project_key ORDER BY open_bugs DESC LIMIT 20;"
+    },
+    "Q107": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Top 10 projects with bugs created last 30 days; Projects with most monthly new bugs",
+      "keywords": [
+        "top",
+        "most",
+        "recent",
+        "new",
+        "last 30 days",
+        "monthly",
+        "projects",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as monthly_new_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '30 days' AND status <> 'Done' GROUP BY project_key ORDER BY monthly_new_bugs DESC LIMIT 10;"
+    },
+    "Q108": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Top 10 projects with bugs created last 15 days; Projects with most biweekly new bugs",
+      "keywords": [
+        "top",
+        "most",
+        "recent",
+        "new",
+        "last 15 days",
+        "biweekly",
+        "projects",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as biweekly_new_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '15 days' AND status <> 'Done' GROUP BY project_key ORDER BY biweekly_new_bugs DESC LIMIT 10;"
+    },
+    "Q109": {
+      "category": "BOTTOM_K_PROJECTS",
+      "mode": "jira",
+      "description": "Best 10 projects with fewest bugs; Top ten cleanest projects; Least buggy projects",
+      "keywords": [
+        "best",
+        "fewest",
+        "lowest",
+        "cleanest",
+        "least",
+        "projects"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') GROUP BY project_key ORDER BY open_bugs ASC LIMIT 10;"
+    },
+    "Q110": {
+      "category": "BOTTOM_K_PROJECTS",
+      "mode": "jira",
+      "description": "Best 3 projects with fewest bugs; Top three cleanest projects",
+      "keywords": [
+        "best",
+        "fewest",
+        "lowest",
+        "cleanest",
+        "three",
+        "3",
+        "projects"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') GROUP BY project_key ORDER BY open_bugs ASC LIMIT 3;"
+    },
+    "Q111": {
+      "category": "BOTTOM_K_PROJECTS",
+      "mode": "jira",
+      "description": "Best projects with fewest production bugs; Cleanest prod environment",
+      "keywords": [
+        "best",
+        "fewest",
+        "lowest",
+        "cleanest",
+        "prod",
+        "production",
+        "projects"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as prod_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(bug_detected_environment) = 'prod' AND status <> 'Done' GROUP BY project_key ORDER BY prod_bugs ASC LIMIT 10;"
+    },
+    "Q112": {
+      "category": "BOTTOM_K_PROJECTS",
+      "mode": "jira",
+      "description": "Best projects with no critical bugs; Projects with zero critical defects; Cleanest projects by critical severity",
+      "keywords": [
+        "best",
+        "zero",
+        "no",
+        "none",
+        "critical",
+        "projects"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as total_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND status <> 'Done' GROUP BY project_key HAVING COUNT(*) FILTER (WHERE LOWER(priority) IN ('blocker', 'critical')) = 0 ORDER BY total_bugs ASC LIMIT 10;"
+    },
+    "Q113": {
+      "category": "STATUS_TRACKING",
+      "mode": "jira",
+      "description": "Open bugs; Bugs with Open status; Active open defects; Currently open issues",
+      "keywords": [
+        "open",
+        "status",
+        "currently",
+        "active",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT LOWER(priority) as priority, COUNT(*) as count FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND status = 'Open' GROUP BY LOWER(priority);"
+    },
+    "Q114": {
+      "category": "STATUS_TRACKING",
+      "mode": "jira",
+      "description": "In Progress bugs; Bugs being worked on; Active development bugs; Current work items",
+      "keywords": [
+        "in progress",
+        "being worked",
+        "active",
+        "current work",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND status = 'In Progress' LIMIT 50;"
+    },
+    "Q115": {
+      "category": "STATUS_TRACKING",
+      "mode": "jira",
+      "description": "Status breakdown; Bug count by status; Status distribution; Current status overview",
+      "keywords": [
+        "status",
+        "breakdown",
+        "distribution",
+        "count",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT status, COUNT(*) as count, COUNT(*) FILTER (WHERE LOWER(priority) IN ('blocker', 'critical')) as critical_count FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND status <> 'Done' GROUP BY status ORDER BY count DESC;"
+    },
+    "Q116": {
+      "category": "STATUS_TRACKING",
+      "mode": "jira",
+      "description": "Show BF bugs with Open status; BF open defects; What bugs are open for BF; BF unassigned bugs; Bookfairs open bugs; BF open status bugs",
+      "keywords": [
+        "bookfairs",
+        "bf",
+        "bookfair",
+        "open",
+        "open status",
+        "currently open",
+        "active",
+        "unassigned",
+        "status",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "bf",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as time_in_status FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND status = 'Open' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q117": {
+      "category": "STATUS_TRACKING",
+      "mode": "jira",
+      "description": "Show DWUS bugs with Open status; DWUS open defects; What bugs are open for DWUS; DWUS unassigned bugs; Data Warehouse open bugs; DW open status bugs",
+      "keywords": [
+        "dwus",
+        "data warehouse",
+        "dw",
+        "open",
+        "open status",
+        "currently open",
+        "active",
+        "unassigned",
+        "status",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "dwus",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as time_in_status FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND status = 'Open' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q118": {
+      "category": "STATUS_TRACKING",
+      "mode": "jira",
+      "description": "Show RCOCA bugs with Open status; RCOCA open defects; What bugs are open for RCOCA; RCOCA unassigned bugs; Reading Clubs open bugs; RC open status bugs",
+      "keywords": [
+        "rcoca",
+        "reading clubs",
+        "rc",
+        "open",
+        "open status",
+        "currently open",
+        "active",
+        "unassigned",
+        "status",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "rcoca",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as time_in_status FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND status = 'Open' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q119": {
+      "category": "STATUS_TRACKING",
+      "mode": "jira",
+      "description": "Show AE bugs with Open status; AE open defects; What bugs are open for AE; AE unassigned bugs; AEM open bugs; Adobe open status bugs",
+      "keywords": [
+        "ae",
+        "aem",
+        "adobe",
+        "open",
+        "open status",
+        "currently open",
+        "active",
+        "unassigned",
+        "status",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "ae",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as time_in_status FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND status = 'Open' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q120": {
+      "category": "STATUS_TRACKING",
+      "mode": "jira",
+      "description": "Show TRID bugs with Open status; TRID open defects; What bugs are open for TRID; TRID unassigned bugs; TRID open status bugs",
+      "keywords": [
+        "trid",
+        "open",
+        "open status",
+        "currently open",
+        "active",
+        "unassigned",
+        "status",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "trid",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as time_in_status FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND status = 'Open' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q121": {
+      "category": "STATUS_TRACKING",
+      "mode": "jira",
+      "description": "Show SFCC bugs with Open status; SFCC open defects; What bugs are open for SFCC; SFCC unassigned bugs; Salesforce Commerce open bugs; SFCC open status bugs",
+      "keywords": [
+        "sfcc",
+        "salesforce commerce",
+        "commerce",
+        "ecommerce",
+        "open",
+        "open status",
+        "currently open",
+        "active",
+        "unassigned",
+        "status",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sfcc",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as time_in_status FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND status = 'Open' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q122": {
+      "category": "STATUS_TRACKING",
+      "mode": "jira",
+      "description": "Show SB bugs with Open status; SB open defects; What bugs are open for SB; SB unassigned bugs; SB open status bugs",
+      "keywords": [
+        "sb",
+        "open",
+        "open status",
+        "currently open",
+        "active",
+        "unassigned",
+        "status",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "sb",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as time_in_status FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND status = 'Open' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q123": {
+      "category": "STATUS_TRACKING",
+      "mode": "jira",
+      "description": "Show FOIS bugs with Open status; FOIS open defects; What bugs are open for FOIS; FOIS unassigned bugs; FOIS open status bugs",
+      "keywords": [
+        "fois",
+        "open",
+        "open status",
+        "currently open",
+        "active",
+        "unassigned",
+        "status",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "fois",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as time_in_status FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND status = 'Open' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q124": {
+      "category": "STATUS_TRACKING",
+      "mode": "jira",
+      "description": "Show DSB bugs with Open status; DSB open defects; What bugs are open for DSB; DSB unassigned bugs; DSB open status bugs",
+      "keywords": [
+        "dsb",
+        "open",
+        "open status",
+        "currently open",
+        "active",
+        "unassigned",
+        "status",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "dsb",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as time_in_status FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND status = 'Open' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q125": {
+      "category": "STATUS_TRACKING",
+      "mode": "jira",
+      "description": "Show GG bugs with Open status; GG open defects; What bugs are open for GG; GG unassigned bugs; GG open status bugs",
+      "keywords": [
+        "gg",
+        "open",
+        "open status",
+        "currently open",
+        "active",
+        "unassigned",
+        "status",
+        "bugs",
+        "defects"
+      ],
+      "project_key": "gg",
+      "sql": "SELECT issue_key, summary, LOWER(priority) as priority, status, source_created_at, AGE(NOW(), source_created_at) as time_in_status FROM public.functional_quality_metrics WHERE source = 'JIRA' AND LOWER(app_identifier) IN (<<PROJECT_IDS>>) AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND status = 'Open' ORDER BY source_created_at DESC LIMIT 200;"
+    },
+    "Q126": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Top 10 projects by critical bugs; Worst projects with critical defects; Highest critical bug counts; Projects with most critical issues; Rank projects by critical severity",
+      "keywords": [
+        "top",
+        "most",
+        "worst",
+        "highest",
+        "rank",
+        "projects",
+        "critical",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) FILTER (WHERE LOWER(priority) IN ('blocker', 'critical')) as critical_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND status <> 'Done' GROUP BY project_key HAVING COUNT(*) FILTER (WHERE LOWER(priority) IN ('blocker', 'critical')) > 0 ORDER BY critical_bugs DESC LIMIT 10;"
+    },
+    "Q127": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Top 10 projects with most bugs; Worst projects by bug count; Highest bug counts; Most buggy projects; Projects with most defects",
+      "keywords": [
+        "top",
+        "most",
+        "worst",
+        "highest",
+        "projects",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as total_bugs, COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs, COUNT(*) FILTER (WHERE LOWER(priority) IN ('blocker', 'critical')) as critical_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') GROUP BY project_key ORDER BY open_bugs DESC LIMIT 10;"
+    },
+    "Q128": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Top 5 projects with most bugs; Worst 5 projects by bug count; Top five buggy projects; Five worst projects by defects",
+      "keywords": [
+        "top",
+        "most",
+        "worst",
+        "highest",
+        "five",
+        "5",
+        "projects",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as total_bugs, COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') GROUP BY project_key ORDER BY open_bugs DESC LIMIT 5;"
+    },
+    "Q129": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Top 10 projects by QA bugs; Worst projects with QA defects; Highest QA bug counts; Projects with most QA environment bugs",
+      "keywords": [
+        "top",
+        "most",
+        "worst",
+        "highest",
+        "projects",
+        "qa",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as qa_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(bug_detected_environment) = 'qa' AND status <> 'Done' GROUP BY project_key ORDER BY qa_bugs DESC LIMIT 10;"
+    },
+    "Q130": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Top 10 projects by Prod bugs; Worst projects with Production defects; Highest production bug counts; Projects with most production environment bugs",
+      "keywords": [
+        "top",
+        "most",
+        "worst",
+        "highest",
+        "projects",
+        "prod",
+        "production",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as prod_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(bug_detected_environment) = 'prod' AND status <> 'Done' GROUP BY project_key ORDER BY prod_bugs DESC LIMIT 10;"
+    },
+    "Q131": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Top 10 projects by aging bugs; Worst projects with old defects; Projects with bugs older than 60 days; Highest aging bug counts",
+      "keywords": [
+        "top",
+        "most",
+        "worst",
+        "aging",
+        "old",
+        "stale",
+        "projects",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as aging_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at < NOW() - INTERVAL '60 days' AND status <> 'Done' GROUP BY project_key ORDER BY aging_bugs DESC LIMIT 10;"
+    },
+    "Q132": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Top 10 projects by blocker priority; Worst projects with blocker bugs; Highest blocker bug counts; Projects with most blocker priority defects",
+      "keywords": [
+        "top",
+        "most",
+        "worst",
+        "highest",
+        "blocker",
+        "projects",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as blocker_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(priority) = 'blocker' AND status <> 'Done' GROUP BY project_key ORDER BY blocker_bugs DESC LIMIT 10;"
+    },
+    "Q133": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Top 10 projects by major priority; Worst projects with major bugs; Highest major bug counts; Projects with most major priority defects",
+      "keywords": [
+        "top",
+        "most",
+        "worst",
+        "highest",
+        "major",
+        "projects",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as major_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(priority) = 'major' AND status <> 'Done' GROUP BY project_key ORDER BY major_bugs DESC LIMIT 10;"
+    },
+    "Q134": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Rank all projects by open bugs; All projects ranked by bug count; Complete project ranking by open defects; Show all projects bug counts",
+      "keywords": [
+        "rank",
+        "all",
+        "complete",
+        "projects",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs, COUNT(*) FILTER (WHERE LOWER(priority) IN ('blocker', 'critical')) as critical_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') GROUP BY project_key ORDER BY open_bugs DESC;"
+    },
+    "Q135": {
+      "category": "TOP_K_PROJECTS",
+      "mode": "jira",
+      "description": "Top 10 projects with bugs created last 7 days; Projects with most new bugs this week; Highest recent bug creation",
+      "keywords": [
+        "top",
+        "most",
+        "recent",
+        "new",
+        "last 7 days",
+        "projects",
+        "bugs"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as new_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at >= NOW() - INTERVAL '7 days' AND status <> 'Done' GROUP BY project_key ORDER BY new_bugs DESC LIMIT 10;"
+    },
+    "Q136": {
+      "category": "BOTTOM_K_PROJECTS",
+      "mode": "jira",
+      "description": "Best projects with fewest bugs; Projects with lowest bug count; Cleanest projects by bug count; Least buggy projects",
+      "keywords": [
+        "best",
+        "fewest",
+        "lowest",
+        "cleanest",
+        "least",
+        "projects"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as total_bugs, COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') GROUP BY project_key ORDER BY open_bugs ASC LIMIT 10;"
+    },
+    "Q137": {
+      "category": "BOTTOM_K_PROJECTS",
+      "mode": "jira",
+      "description": "Best projects with fewest bugs; Projects with lowest bug count; Cleanest projects; Least buggy projects; Best quality projects",
+      "keywords": [
+        "best",
+        "fewest",
+        "lowest",
+        "cleanest",
+        "least",
+        "projects"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as total_bugs, COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') GROUP BY project_key ORDER BY open_bugs ASC LIMIT 10;"
+    },
+    "Q138": {
+      "category": "BOTTOM_K_PROJECTS",
+      "mode": "jira",
+      "description": "Best 5 projects with fewest bugs; Top 5 cleanest projects; Five best projects by bug count; Least buggy five projects",
+      "keywords": [
+        "best",
+        "fewest",
+        "lowest",
+        "cleanest",
+        "least",
+        "five",
+        "5",
+        "projects"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) FILTER (WHERE status <> 'Done') as open_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') GROUP BY project_key ORDER BY open_bugs ASC LIMIT 5;"
+    },
+    "Q139": {
+      "category": "BOTTOM_K_PROJECTS",
+      "mode": "jira",
+      "description": "Best projects by critical bug count; Projects with fewest critical bugs; Cleanest projects by critical defects; Lowest critical bug counts",
+      "keywords": [
+        "best",
+        "fewest",
+        "lowest",
+        "cleanest",
+        "critical",
+        "projects"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) FILTER (WHERE LOWER(priority) IN ('blocker', 'critical') AND status <> 'Done') as critical_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') GROUP BY project_key ORDER BY critical_bugs ASC LIMIT 10;"
+    },
+    "Q140": {
+      "category": "BOTTOM_K_PROJECTS",
+      "mode": "jira",
+      "description": "Best projects by QA bugs; Projects with fewest QA defects; Cleanest QA environment; Lowest QA bug counts",
+      "keywords": [
+        "best",
+        "fewest",
+        "lowest",
+        "cleanest",
+        "qa",
+        "projects"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as qa_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND LOWER(bug_detected_environment) = 'qa' AND status <> 'Done' GROUP BY project_key ORDER BY qa_bugs ASC LIMIT 10;"
+    },
+    "Q141": {
+      "category": "BOTTOM_K_PROJECTS",
+      "mode": "jira",
+      "description": "Best projects by aging bugs; Projects with fewest old defects; Cleanest projects by aging bugs; Lowest aging bug counts",
+      "keywords": [
+        "best",
+        "fewest",
+        "lowest",
+        "cleanest",
+        "aging",
+        "old",
+        "projects"
+      ],
+      "project_key": null,
+      "sql": "SELECT SUBSTRING(app_identifier FROM 'project:([A-Z]+)') as project_key, COUNT(*) as aging_bugs FROM public.functional_quality_metrics WHERE source = 'JIRA' AND issue_type IN ('Bug', 'Defect', 'Bug Sub-task')\n        AND source_created_at >= CURRENT_DATE - INTERVAL '30 days'\n        AND LOWER(bug_detected_environment) IN ('qa', 'uat', 'prod', 'stage') AND source_created_at < NOW() - INTERVAL '60 days' AND status <> 'Done' GROUP BY project_key ORDER BY aging_bugs ASC LIMIT 10;"
+    }
+  }
+}

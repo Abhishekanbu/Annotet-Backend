@@ -1,0 +1,28 @@
+# Node/Bun dependencies
+node_modules/
+#bun.lock
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build output
+dist/
+build/
+
+# Environment files
+#.env
+#.env.*
+
+# Misc
+*.swp
+*.tmp
+
+# Ignore test coverage
+coverage/
+
+# Ignore Dockerfile itself
+#Dockerfile

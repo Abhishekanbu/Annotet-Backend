@@ -1,0 +1,76 @@
+# dependencies (bun install)
+node_modules
+
+# output
+out
+dist
+*.tgz
+
+# code coverage
+coverage
+*.lcov
+
+# logs
+logs
+_.log
+report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
+
+# dotenv environment variable files
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+*.env
+!.env.example
+
+# Credentials and secrets
+*credentials*
+*secret*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+config/secrets/
+
+# Database files
+*.db
+*.sqlite
+*.sql
+*.dump
+
+# Claude Code local settings (may contain API keys)
+.claude/settings.local.json
+
+# caches
+.eslintcache
+.cache
+*.tsbuildinfo
+
+# Mastra build output
+.mastra
+
+# IntelliJ based IDEs
+.idea
+
+# Finder (MacOS) folder config
+.DS_Store
+
+# Claude temp files
+tmpclaude-*
+__pycache__/
+*.pyc
+
+# Docker volumes
+volumes/
+data/volumes/
+
+# Backup files
+*.backup
+*.bak
+
+# OS files
+Thumbs.db
+.DS_Store
+._*
